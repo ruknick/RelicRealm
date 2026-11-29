@@ -191,7 +191,7 @@ window.Lore = (() => {
     App.save();
     return n;
   }
-  const playPage = n => say({ who: 'journal', title: `Lost page ${n} of ${PAGES.length}`, lines: [`<i>“${PAGES[n - 1]}”</i>`] });
+  const playPage = n => say({ who: 'journal', title: `📜 The Old King's diary · page ${n} of ${PAGES.length}`, lines: ['<small>A page of the Old King\'s own diary, written in the years before the fire.</small>', `<i>“${PAGES[n - 1]}”</i>`] });
 
   // Show everything that piled up while you were out (tales, pages), one card at a time.
   async function playQueued() {
@@ -222,14 +222,14 @@ window.Lore = (() => {
       [4, 'Hm. Dwarf-made, that axe of Grak\'s. Odd thing for a goblin to carry.'],
       [6, 'Forge is hot again. Feels like home. Don\'t tell Maren I said that.'],
       [11, 'Steel. The dwarves\' way. Thrain taught you well — don\'t let it go to your head.'],
-      [14, 'Never thought I\'d lay hands on the Crown. Mind the empty socket. Something\'s missing.'],
-      [16, 'Starsilver bites dragon scale. I\'ve been saving my best work for this.']],
+      [15, 'Never thought I\'d lay hands on the Crown. Mind the empty socket. Something\'s missing.'],
+      [17, 'Starsilver bites dragon scale. I\'ve been saving my best work for this.']],
     maren: [[0, 'Eat first. Then save the realm.'],
       [1, 'Bread, child. Bread and water and a warm fire, and we\'ll see what tomorrow brings.'],
       [3, 'That bell rang over my wedding. Goblins can\'t write. Someone else wrote "M."'],
       [7, 'A silver sail… I remember a ship like that. I\'d rather not.'],
-      [13, 'Two kings, one seal. I know that seal. I wish I didn\'t.'],
-      [16, 'Whatever happens on that mountain — come home and eat.']],
+      [15, 'Two kings, one seal. I know that seal. I wish I didn\'t.'],
+      [17, 'Whatever happens on that mountain — come home and eat.']],
   };
   // Once a quest is done, the village remembers it.
   const QUEST_REMARKS = {

@@ -1009,8 +1009,6 @@ window.Gather = (() => {
     }
     const spots = board.tileCells().sort(() => Math.random() - 0.5).slice(0, lv.buried);
     spots.forEach(([r, c]) => board.buried.set(`${r},${c}`, Data.rollFrom(Data.FINDS[land.finds])));
-    // Now and then, a lost page of the Old King's diary is buried here (in order, about one trip in six).
-    if (spots.length && Lore.nextPage() && Math.random() < 0.17) { const [r, c] = spots.at(-1); board.buried.set(`${r},${c}`, 'page'); }
     // A bronze chest's Old key is on the same board: buried, or carried by one of the monsters.
     const chest = board.piecesOf('locked')[0];
     if (chest && chest.lockTier === 1 && ![...board.buried.values()].includes('key')) {

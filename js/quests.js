@@ -13,6 +13,7 @@ window.Quests = (() => {
     return q;
   };
   const perk = k => !!(st() && st().quests && st().quests.perks && st().quests.perks[k]);
+  const ch = () => (st().story && st().story.chapter) || 0;   // quests open with the story, one Act at a time
   const landLv = k => Data.landLevel(st().lands[k].runs);
   const LAND = { forest: 'Whispering Wood', mine: 'Iron Hills', ocean: 'Sunlit Coast', farm: 'Golden Fields' };
   const SPOT = { forest: 'Whispering Wood', mine: 'Iron Hills', ocean: 'Sunlit Coast', farm: 'Golden Fields', craft: 'Workshop', kitchen: 'Kitchen', camp: 'Your Camp', fair: 'Harvest Fair' };
@@ -27,7 +28,7 @@ window.Quests = (() => {
   // ---------- the eight questlines ----------
   const QUESTS = [
     {
-      id: 'tongs', who: 'bram', title: 'Bram\'s Lost Tongs', at: 'Workshop', opens: () => lv() >= 4,
+      id: 'tongs', who: 'bram', title: 'Bram\'s Lost Tongs', at: 'Workshop', spot: 'craft', opens: () => ch() >= 5,
       intro: ['Maren pulls you aside. "Bram won\'t ask, so I will. His tongs were his father\'s, and his father\'s before that. The night of the fire, goblins stripped the smithy for scrap and the tongs went with it."',
         '"He hasn\'t said a word about them. That\'s how I know it hurts."'],
       steps: [
@@ -43,7 +44,7 @@ window.Quests = (() => {
       reward: { label: 'Repairs at the Workshop cost half', give: p => { p.halfRepair = true; } },
     },
     {
-      id: 'stew', who: 'maren', title: 'Maren\'s Lost Recipe', at: 'Kitchen', opens: () => lv() >= 6,
+      id: 'stew', who: 'maren', title: 'Maren\'s Lost Recipe', at: 'Kitchen', spot: 'kitchen', opens: () => ch() >= 7,
       intro: ['"Every winter feast, Ashford ate my Jory\'s stew. He\'s been gone three years now, and his recipe book burned with the inn."',
         '"I remember every ingredient but one. Help me put it back together? It starts with a Hale egg — the golden-yolked kind, from the old henhouse in the Fields."'],
       steps: [
@@ -61,7 +62,7 @@ window.Quests = (() => {
       reward: { label: 'The Ashford Stew recipe (+14 ❤️ meal at the Kitchen)', give: p => { p.stew = true; } },
     },
     {
-      id: 'tam', who: 'wren', title: 'The Boy on the Rocks', at: 'Sunlit Coast', opens: () => lv() >= 9,
+      id: 'tam', who: 'wren', title: 'The Boy on the Rocks', at: 'Sunlit Coast', spot: 'ocean', opens: () => ch() >= 8,
       intro: ['Wren comes running up the beach, soaked to the knees. "It\'s Tam — my little brother. He\'s eleven and he thinks he\'s a man. He rowed out alone to fish the far rocks."',
         '"The tide\'s turned. And the crabs are coming up. Please."'],
       steps: [
@@ -75,7 +76,7 @@ window.Quests = (() => {
       reward: { label: 'Wren\'s lucky knot: +1 starting ⚡ on the Sunlit Coast', give: p => { p.knot = true; } },
     },
     {
-      id: 'mill', who: 'agnes', title: 'The Miller\'s Ledger', at: 'Golden Fields', opens: () => lv() >= 11,
+      id: 'mill', who: 'agnes', title: 'The Miller\'s Ledger', at: 'Golden Fields', spot: 'farm', opens: () => ch() >= 6,
       intro: ['Agnes Hale ran Ashford\'s mill with her husband Will until the fire. Will didn\'t make it. She hasn\'t been inside the mill since.',
         '"Harvest\'s coming in," she says, "and there\'s nowhere to grind it. I can\'t do it alone. I can\'t even get through the gate — the thistles have choked the whole yard."'],
       steps: [
@@ -93,8 +94,8 @@ window.Quests = (() => {
       reward: { label: 'The mill turns: +4 backpack slots', give: p => { p.mill = true; } },
     },
     {
-      id: 'pip', who: 'pip', title: 'The Goblin Who Wouldn\'t Fight', at: 'Whispering Wood',
-      opens: () => landLv('forest') >= 20 && Story.ensure().flags && Story.ensure().flags.pip === 'spared',
+      id: 'pip', who: 'pip', title: 'The Goblin Who Wouldn\'t Fight', at: 'Whispering Wood', spot: 'forest',
+      opens: () => ch() >= 10 && landLv('forest') >= 20 && Story.ensure().flags && Story.ensure().flags.pip === 'spared',
       intro: ['Pip finds you at the edge of the wood, wringing his hands. "Not every goblin wanted the war, you know. My family didn\'t."',
         '"They\'re hiding in a hollow — Mum, my two sisters, Grandad with his cough. And a big goblin called Snag takes half of everything they find. \'For the King,\' he says. There\'s nothing left. Could you… bring them some bread?"'],
       steps: [
@@ -108,7 +109,7 @@ window.Quests = (() => {
       reward: { label: 'Pip scouts for you: one buried find shows on every Forest trip', give: p => { p.scout = true; } },
     },
     {
-      id: 'letters', who: 'tobin', title: 'Letters Home', at: 'Your Camp', opens: () => lv() >= 14,
+      id: 'letters', who: 'tobin', title: 'Letters Home', at: 'Your Camp', spot: 'camp', opens: () => ch() >= 11,
       intro: ['Old Tobin the ferryman carried Ashford\'s post before the fire. When he fled, his satchel of undelivered letters went into the river and came up who knows where.',
         '"Folk are still waiting on words that were already written," he says. "Six of them, there were. Scattered over the whole realm by now, I shouldn\'t wonder."'],
       steps: [
@@ -123,7 +124,7 @@ window.Quests = (() => {
       reward: { label: '+5 max health (Ashford\'s thanks)', give: p => { p.hp = (p.hp || 0) + 5; } },
     },
     {
-      id: 'cards', who: 'ysolde', title: 'Madame Ysolde\'s Scattered Cards', at: 'Harvest Fair', opens: () => lv() >= 16,
+      id: 'cards', who: 'ysolde', title: 'Madame Ysolde\'s Scattered Cards', at: 'Harvest Fair', spot: 'fair', opens: () => ch() >= 10,
       intro: ['Madame Ysolde\'s fortune deck was painted by her grandmother. When the fair\'s wagon overturned on the road to Ashford, four cards blew away.',
         '"The deck misses them," she says. You suspect she simply misses her grandmother. "One to each land, I feel. The deck feels these things."'],
       steps: [
@@ -137,7 +138,7 @@ window.Quests = (() => {
       reward: { label: 'Fortune\'s charm: ★★★ trips open their reward chest twice', give: p => { p.fortune = true; } },
     },
     {
-      id: 'oath', who: 'thrain', title: 'Thrain\'s Oath-Stone', at: 'Iron Hills', opens: () => lv() >= 22,
+      id: 'oath', who: 'thrain', title: 'Thrain\'s Oath-Stone', at: 'Iron Hills', spot: 'mine', opens: () => ch() >= 12 && !!st().stations.dforge,
       intro: ['"Every clan keeps an oath-stone," Thrain says. "When we swear friendship, it\'s carried to the deepest hall. My clan has never sworn friendship with a surface-dweller."',
         '"I want to. The elders say a human could never survive the walk." He looks you up and down. "Prove them wrong. First, the stone\'s iron bands are rusted through — bring me steel."'],
       steps: [
@@ -211,8 +212,24 @@ window.Quests = (() => {
     Sound.sfx('crafted');
     return true;
   }
+  // The one quest waiting to be offered: at most one new quest per chapter, and only with room for it.
+  function nextOffer() {
+    const Q = S();
+    if (active().length >= MAX_ACTIVE || (Q.lastOffer ?? -1) >= ch()) return null;
+    return QUESTS.find(x => !Q.seen[x.id] && !Q.done[x.id] && Q.on[x.id] === undefined && x.opens()) || null;
+  }
+  async function offer(q) {
+    const Q = S();
+    Q.seen[q.id] = true; Q.lastOffer = ch();
+    App.save();
+    const c = await Lore.say({ who: q.who, title: `❗ A new quest · ${q.title}`, lines: [...q.intro, `<span class="q-next">First: <b>${q.steps[0].text}</b></span>`],
+      buttons: [{ id: 'yes', label: '📜 I\'ll help' }, { id: 'later', label: 'Not now', cls: 'alt' }] });
+    if (c === 'yes') accept(q.id);
+  }
   async function visit(spot) {
     if (!st().profile) return;
+    const o = nextOffer();
+    if (o && o.spot === spot) await offer(o);
     for (const q of active()) {
       const s = stepOf(q);
       if (!s || s.spot !== spot) continue;
@@ -243,16 +260,7 @@ window.Quests = (() => {
   }
   async function check() {
     if (!st().profile) return;
-    await playNews();
-    const Q = S();
-    const q = QUESTS.find(x => !Q.seen[x.id] && !Q.done[x.id] && Q.on[x.id] === undefined && x.opens());
-    if (!q) return;
-    Q.seen[q.id] = true;
-    App.save();
-    const full = active().length >= MAX_ACTIVE;
-    const c = await Lore.say({ who: q.who, title: `❗ A new quest · ${q.title}`, lines: [...q.intro, `<span class="q-next">First: <b>${q.steps[0].text}</b></span>`, ...(full ? ['<small>You already have 3 quests. Finish one, then take this up from the Journal.</small>'] : [])],
-      buttons: full ? [{ id: 'later', label: 'I\'ll come back' }] : [{ id: 'yes', label: '📜 I\'ll help' }, { id: 'later', label: 'Not now', cls: 'alt' }] });
-    if (c === 'yes') accept(q.id);
+    await playNews();   // new quests aren't pushed on you here: their giver waits at their place with a ❗
   }
   function accept(id) {
     const Q = S();
@@ -267,6 +275,8 @@ window.Quests = (() => {
   function marks() {
     const out = new Set();
     if (!st() || !st().profile) return out;
+    const o = nextOffer();
+    if (o) out.add(o.spot);
     active().forEach(q => {
       const s = stepOf(q);
       if (!s) return;
@@ -294,13 +304,15 @@ window.Quests = (() => {
     };
     const full = on.length >= MAX_ACTIVE;
     const locked = QUESTS.length - on.length - avail.length - done.length;
+    const o = nextOffer();
     return `<p class="tab-sub">Up to ${MAX_ACTIVE} quests at once. A ❗ on the map marks where the next step is.</p>
       ${on.length ? on.map(card).join('') : '<p class="hint">No quests on the go right now.</p>'}
       ${avail.length ? `<div class="tier-h">Waiting for you</div>${avail.map(q => `<div class="jchap jquest"><div class="jc-title">${q.title}</div><div class="jc-teller">${pic(q)}${Lore.CAST[q.who].name} · ${q.at}</div>
         <p class="story-text">${q.intro[0]}</p><button class="small" data-qtake="${q.id}" ${full ? 'disabled' : ''}>${full ? 'You have 3 quests already' : '📜 Take it up'}</button></div>`).join('')}` : ''}
       ${done.length ? `<div class="tier-h">Finished</div>${done.map(q => `<div class="jchap jquest done"><div class="jc-title">✓ ${q.title}</div><div class="jc-teller">${pic(q)}${Lore.CAST[q.who].name}</div>
         ${q.ending.map(l => `<p class="story-text outro">${l}</p>`).join('')}<p class="story-text q-clue">🔍 ${q.clue}</p><p class="reward">Earned: ${q.reward.label}</p></div>`).join('')}` : ''}
-      ${locked > 0 ? `<p class="hint">${locked} more quest${locked > 1 ? 's' : ''} will find you as you and the lands grow.</p>` : ''}`;
+      ${o ? `<p class="hint">❗ ${Lore.CAST[o.who].name} is waiting for you at the ${SPOT[o.spot]}.</p>` : ''}
+      ${locked > 0 ? `<p class="hint">${locked - (o ? 1 : 0)} more quest${locked - (o ? 1 : 0) === 1 ? '' : 's'} will open as the story goes on (one new quest per chapter).</p>` : ''}`;
   }
   function bind(el, rerender) {
     el.querySelectorAll('[data-qtake]').forEach(b => { b.onclick = () => { accept(b.dataset.qtake); rerender(); }; });
@@ -308,5 +320,5 @@ window.Quests = (() => {
   }
   const count = () => `${active().length}/${MAX_ACTIVE}`;
 
-  return { QUESTS, boardStep, found, advance, event, visit, check, accept, marks, journalHtml, bind, perk, count, progress, perks: () => S().perks };
+  return { nextOffer, QUESTS, boardStep, found, advance, event, visit, check, accept, marks, journalHtml, bind, perk, count, progress, perks: () => S().perks };
 })();

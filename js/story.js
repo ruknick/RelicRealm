@@ -40,133 +40,142 @@ window.Story = (() => {
   const hasAmulet = () => [...st().gear, st().equip.amulet].filter(Boolean).some(g => Data.ITEMS[g.id].gear === 'trinket');
   const CHAPTERS = [
     { id: 'prologue', title: 'Prologue · From the Ashes', teller: 'maren',
-      intro: ['Ashford is ash. But you\'re alive, {name}, and so are a handful of us.', '"Wood first. Walls second. Grief can wait."'],
+      intro: ["The smoke has finally cleared over Ashford. Of a village of two hundred, a few dozen of you are left, sleeping under carts and in the old mill-shed.", "Old Maren, who ran the inn and has fed half the village since she was a girl, finds you at dawn. \"You're alive, {name}. Good. Then you can work.\"", "\"Wood first, for shelter. Walls second, because whoever did this may come back. Grief can wait until we have a roof.\""],
       goals: [
         { text: 'Gather in the 🌲 Whispering Wood', spot: 'forest', done: () => st().lands.forest.runs >= 1 },
         { text: 'Craft anything at the ⚒ Workshop', spot: 'craft', done: () => fl('crafted') },
         { text: 'Fortify 🏰 Your Camp', spot: 'camp', done: () => fl('fortify') },
       ],
       reward: { label: 'Leather cap + 20 XP', give: () => { App.addGear('helmet1'); App.addXP(20); } },
-      outro: ['Smoke rises from a camp that wasn\'t here yesterday.', 'Maren hands you a bowl of something hot. "Good. Now we need proper food."'] },
+      outro: ["By nightfall there's a camp where there was only ash: a ring of stakes, a cookfire, a Workshop with a borrowed anvil.", "Maren hands you a bowl of thin soup. \"It's a start. Tomorrow we need real food. And then we need to ask who did this, and why.\""] },
     { id: 'bread', title: 'Chapter 1 · Bread and Water', teller: 'maren',
-      intro: ['"We\'re starving, child. The old Ashford farms still stand — wheat, apples, chickens."', '"Bring me grain and water, and I\'ll show you bread."'],
+      intro: ["\"We're starving, child.\" The village stores burned with everything else.", "\"The old farms out in the Golden Fields still stand. The fire never reached them. Wheat, orchards, chickens gone wild.\"", "\"Bring me grain and water and I'll show you trail bread. Then pack some before you go out again. You can't fight on an empty stomach.\""],
       goals: [
         { text: 'Gather in the 🌾 Golden Fields', spot: 'farm', done: () => st().lands.farm.runs >= 1 },
         { text: 'Bake Trail bread in the 🍲 Kitchen', spot: 'kitchen', done: () => fl('cooked') },
         { text: 'Eat packed food on a trip (pack it at 🏰 Your Camp)', spot: 'camp', done: () => fl('ateTrip') },
       ],
       reward: { label: 'Leather gloves + 25 XP', give: () => { App.addGear('gloves1'); App.addXP(25); } },
-      outro: ['Maren turns a coin in her fingers — an Ashford penny, found in a goblin\'s pocket.', '"Goblins don\'t spend coins. So who\'s paying them?"'] },
+      outro: ["The first loaves come out black on the bottom and perfect everywhere else.", "While you eat, Maren turns over a coin she took off a dead goblin: an Ashford penny, fresh from the royal mint.", "\"Goblins don't use money,\" she says slowly. \"They steal food and shiny things. So why was this one carrying a purse? <b>Somebody paid them.</b>\""] },
     { id: 'tracks', title: 'Chapter 2 · Tracks in the Mud', teller: 'maren',
-      intro: ['Goblins keep creeping round the camp at night.', '"Drive them off — and keep your eyes open for where they come from."'],
+      intro: ["Goblins creep round the camp every night now, testing the stakes.", "Maren wants to know where they come from. \"Drive them off. Open whatever they've hidden. And follow them. I want to know where they sleep.\""],
       goals: [
         { text: 'Defeat 3 goblin raiders in the Forest', spot: 'forest', done: () => count('goblins') >= 3 },
         { text: 'Open a locked chest (find its key on the board)', spot: 'forest', done: () => fl('chest') },
         { text: 'Reach Whispering Wood Lv 5', spot: 'forest', done: () => landLv('forest') >= 5 },
       ],
       reward: { label: '2 Old keys + 30 XP', give: () => { st().inventory.key += 2; App.addXP(30); } },
-      outro: ['Fresh tracks lead deeper into the wood. Something heavy was dragged between them.', '"Follow them," says Maren. "Carefully."'] },
+      outro: ["Deep in the Whispering Wood you find fresh tracks, and between them the grooves of something heavy being dragged.", "They lead to a goblin keep built from Ashford's own timber. You can still read the inn's painted sign on one of the planks."] },
     { id: 'bell', title: 'Chapter 3 · The Stolen Bell', teller: 'maren',
-      intro: ['The tracks lead to a goblin keep walled with stolen Ashford timber.', '"Take it back," says Maren. "And build us a wall — they\'ll want revenge."'],
+      intro: ["The keep squats in a clearing, walled with planks torn from Ashford's houses.", "\"Take it back,\" says Maren. \"And build us a proper stone wall at home. When goblins lose a keep, they come looking for revenge.\""],
       goals: [
         { text: 'Take the first goblin keep', spot: 'forest', done: () => st().enemyWins.goblin >= 1 },
         { text: 'Build a stone wall at the ⚒ Workshop', spot: 'craft', done: () => (st().inventory.wall || 0) > 0 || Object.values((st().camp || {}).cells || {}).includes('wall') },
       ],
       reward: { label: 'Wooden buckler + 40 XP', give: () => { App.addGear('shield1'); App.addXP(40); } },
       panel: 'bell',
-      outro: ['Inside the keep: Ashford\'s church bell. Maren turns it over and goes very quiet.', '"That bell rang over my wedding. And goblins can\'t write."'] },
+      outro: ["Inside the keep, under a heap of stolen pots, lies Ashford's church bell.", "Maren runs her fingers round the rim. Scratched into the bronze, in a neat, careful hand: \"For services rendered. — M.\"", "\"That bell rang over my wedding,\" she says. \"And goblins can't write. <b>Someone hired them to burn us, {name}. Someone who signs his name M.</b>\""] },
     { id: 'grak', title: 'Chapter 4 · Grak\'s Drums', teller: 'bram',
-      intro: ['Bram wipes his hands on his apron. "Drums in the wood every night. That\'s Grak, the Warchief."', '"Big, loud, and he swings a dwarf-made axe. Don\'t let him hit you."'],
+      intro: ["Bram the smith hasn't said much since the fire. Today he finds you at the Workshop.", "\"Hear the drums in the wood every night? That's Grak, their warchief. He led them into Ashford.\"", "\"He's big, he's loud, and he swings an axe better than any goblin could make. Take him down and the raids will slow.\""],
       goals: [{ text: 'Defeat Grak in the Warchief\'s Clearing (Forest Lv 6)', spot: 'forest', done: () => beat('warchief') }],
       reward: { label: '6 Oak + 50 XP', give: () => { st().stockpile.oak += 6; App.addXP(50); } },
-      outro: ['Grak\'s axe is dwarf-made, all right. The runes on it belong to a dwarf clan.', 'Bram frowns. "Dwarves don\'t trade with goblins. Something stinks."'] },
+      outro: ["Grak falls. His axe is beautiful work, far too good for a goblin, with dwarf runes down the blade.", "Bram turns it in the firelight. \"Made in the Iron Hills. The dwarves don't trade with goblins. Never have.\"", "\"So somebody bought it from the dwarves and handed it to Grak. <b>Same somebody as the coin, I'd wager. Same M.</b>\""] },
     { id: 'ore', title: 'Chapter 5 · Fire and Ore', teller: 'bram',
-      intro: ['"I need real metal," says Bram. "The Iron Hills are full of ore — if the dwarves let you near it."', '"Build me a smelter."'],
+      intro: ["\"If we're going up against whoever this is, wood won't do,\" says Bram. \"I need iron.\"", "\"The Iron Hills are full of ore, and full of dwarves who don't like visitors. Bring me ore and coal, and build a smelter so we can make bars.\""],
       goals: [
         { text: 'Gather in the ⛏️ Iron Hills', spot: 'mine', done: () => st().lands.mine.runs >= 1 },
         { text: 'Build the Smelter (Lv 8)', spot: 'craft', done: () => !!st().stations.smelter },
         { text: 'Have 5 iron bars', spot: 'craft', done: () => st().stockpile.ironbar >= 5 || !!st().stations.forge },
       ],
       reward: { label: '8 Coal + 50 XP', give: () => { st().stockpile.coal += 8; App.addXP(50); } },
-      outro: ['In the hills a dwarf captain, Thrain Ironbeard, threw you out at axe-point.', '"Thief," he called you. Thief of what?'] },
+      outro: ["In the hills, a dwarf captain called Thrain Ironbeard runs you off at axe-point. \"Thief!\" he shouts after you. \"Another surface thief!\"", "You've stolen nothing. But <b>somebody from the surface stole something from the dwarves</b>, and they haven't forgotten."] },
     { id: 'forge', title: 'Chapter 6 · The Forge', teller: 'bram',
-      intro: ['"Now a proper forge," says Bram, very nearly smiling. "Iron, not wood. Iron!"'],
+      intro: ["\"Now a proper forge,\" says Bram, very nearly smiling. \"Iron. Not wood. Iron!\"", "\"Build it, then make something with it. I want to see your hands at work.\""],
       goals: [
         { text: 'Build the Forge (Lv 10)', spot: 'craft', done: () => !!st().stations.forge },
         { text: 'Forge any iron gear', spot: 'craft', done: () => ownsTier(2) },
       ],
       reward: { label: 'Iron gauntlets + 60 XP', give: () => { App.addGear('gloves2'); App.addXP(60); } },
-      outro: ['The forge roars. Bram turns an old Ashford coin over in the firelight: stamped on the back, a tiny silver seal.', '"Seen that mark before," he mutters. "Can\'t think where."'] },
+      outro: ["The forge roars for the first time since the fire.", "Bram sorts a bag of coins from the goblin keep. On the back of every one, freshly stamped: a tiny silver seal, a ship with a sail.", "\"That's not the King's mark,\" he says. \"That's a private seal. <b>M. had his own coins struck to pay them.</b>\""] },
     { id: 'salt', title: 'Chapter 7 · Salt and Pearls', teller: 'wren',
-      intro: ['A girl with red hair is mending nets on the shore. "I\'m Wren. You\'re the one rebuilding Ashford?"', '"Help me with the crabs and I\'ll show you where the pearls hide."'],
+      intro: ["A girl with red hair is mending nets on the Sunlit Coast. \"I'm Wren. You're the one rebuilding Ashford?\"", "\"The crabs have gone mad since the fire. They come up the beach in hundreds. Help me with them and I'll show you where the pearls hide.\"", "\"And my grandad wants to meet you. He was on the shore the night Ashford burned.\""],
       goals: [
         { text: 'Gather on the 🌊 Sunlit Coast', spot: 'ocean', done: () => st().lands.ocean.runs >= 1 },
         { text: 'Find a pearl', spot: 'ocean', done: () => !!st().seen.pearl || st().stockpile.pearl > 0 },
         { text: 'Craft 2 💧 Water flasks', spot: 'craft', done: () => st().inventory.flask >= 2 },
       ],
       reward: { label: '2 Sapphires + 60 XP', give: () => { st().stockpile.sapphire += 2; App.addXP(60); } },
-      outro: ['Wren\'s grandfather watches you from his doorway and says nothing.', '"He saw something the night Ashford burned," Wren whispers. "He won\'t say what."'] },
+      outro: ["Wren's grandfather watches you from his doorway for a long time.", "At last he says: \"There was a ship that night. Tall, with a silver sail. Men loading crates from the King's summer vault, by torchlight, while the village burned.\"", "\"<b>Ashford wasn't raided. It was emptied.</b> The fire was to hide the theft.\""] },
     { id: 'crab', title: 'Chapter 8 · The King of the Shore', teller: 'wren',
-      intro: ['"The King Crab has taken the harbour," says Wren. "No boat goes out while he sits on the reef."'],
+      intro: ["\"The King Crab has taken the harbour,\" says Wren. \"Biggest thing on the shore. No boat goes out while he sits on the reef.\"", "\"Drive him off, and Grandad can row us out to where the silver ship was moored.\""],
       goals: [{ text: 'Defeat the King Crab (Coast Lv 8)', spot: 'ocean', done: () => beat('kingcrab') }],
       reward: { label: '4 Pearls + 70 XP', give: () => { st().stockpile.pearl += 4; App.addXP(70); } },
-      outro: ['The boats go out again, and Wren\'s grandfather finally talks:', '"A tall ship. A silver sail. Loading the king\'s crates by torchlight, the night Ashford burned."'] },
+      outro: ["Grandad rows you to the old mooring. Caught in the rocks: a broken crate stamped with the royal crest, and a torn tally sheet.", "At the bottom, in the same neat hand as the bell: \"Received in full. — M.\"", "\"Whoever M. is,\" says Wren, \"<b>he worked for the King.</b> You don't get into the summer vault otherwise.\""] },
     { id: 'stones', title: 'Chapter 9 · Stones of Power', teller: 'ysolde',
-      intro: ['"Sit, sit." Madame Ysolde shuffles her cards. "The gems remember the Crown, darling. Wear one."', '"And look for the silver seal. Always the silver seal."'],
+      intro: ["Madame Ysolde beckons you into her tent at the Harvest Fair.", "\"The Crown that held this realm together had gems set in it, darling: emerald, sapphire, ruby. When it broke, the gems scattered into the hills.\"", "\"Wear one in silver and it will guard you. You'll need guarding where you're going.\""],
       goals: [
         { text: 'Find a gem in the Iron Hills', spot: 'mine', done: () => ['emerald', 'sapphire', 'ruby'].some(k => st().seen[k] || st().stockpile[k] > 0) },
         { text: 'Smelt a silver bar', spot: 'craft', done: () => st().stockpile.silverbar > 0 || hasAmulet() },
         { text: 'Craft an amulet', spot: 'craft', done: () => hasAmulet() },
       ],
       reward: { label: '4 Silver + 80 XP', give: () => { st().stockpile.silver += 4; App.addXP(80); } },
-      outro: ['Ysolde turns her last card: a ship with a silver sail.', '"Ah," she says softly. "Him." And she won\'t say another word.'] },
+      outro: ["Ysolde lays out her cards. The last one shows a ship with a silver sail.", "\"I knew a man who flew that sail,\" she says quietly. \"<b>He served the Old King. He kept the keys and the books</b>, and nobody ever saw him smile.\"", "\"I won't say his name in my own tent. Ask the dwarves. They lost more to him than anyone.\""] },
     { id: 'thrain', title: 'Chapter 10 · Thrain\'s Test', teller: 'thrain',
-      intro: ['Thrain blocks the road. "Ye want into our halls? Prove ye\'re no thief."', '"Take one of our strongholds — fairly — and wear proper armor while ye do it."'],
+      intro: ["Thrain Ironbeard blocks the mountain road. \"Ye again. Ye want into our halls? Prove ye're no thief.\"", "\"Take one of our strongholds, fairly, and wear proper armor head to toe while ye do it. Then we'll talk.\""],
       goals: [
         { text: 'Take a dwarf stronghold', spot: 'mine', done: () => st().enemyWins.dwarf >= 1 },
         { text: 'Wear armor in every slot (helmet, body, gloves, legs, shield)', done: () => ['helmet', 'body', 'gloves', 'legs', 'shield'].every(k => st().equip[k]) },
       ],
       reward: { label: '6 Iron bars + 100 XP', give: () => { st().stockpile.ironbar += 6; App.addXP(100); } },
-      outro: ['Thrain lowers his axe. "Ye fight well for a surface-dweller."', '"Come to the Dwarven Forge. There\'s something ye should know."'] },
+      outro: ["Thrain lowers his axe. \"Ye fight like a dwarf. Mostly.\"", "\"Ye asked what was stolen from us. Come to the Dwarven Forge, and I'll tell ye.\""] },
     { id: 'hammer', title: 'Chapter 11 · The Missing Hammer', teller: 'thrain',
-      intro: ['"Years ago our great hammer was stolen," says Thrain. "The only tool in the realm that could cut the Crown\'s gold."', '"Learn our steel. Then help me find who took it."'],
+      intro: ["\"Twenty years ago our great hammer was stolen from its vault,\" says Thrain. \"The only tool in the realm that can cut the Crown's gold. Without it, the Crown can never be re-forged.\"", "\"We blamed the goblins. The goblins blamed us. We've been at war ever since.\" He spits. \"Learn our steel. Then help me find who really took it.\""],
       goals: [
         { text: 'Build the Dwarven Forge (Lv 20)', spot: 'craft', done: () => !!st().stations.dforge },
         { text: 'Forge any steel gear', spot: 'craft', done: () => ownsTier(3) },
       ],
       reward: { label: 'Steel helm + 120 XP', give: () => { App.addGear('helmet3'); App.addXP(120); } },
       panel: 'oath',
-      outro: ['Thrain watches your first steel cool. "Good."', '"The Golem guards the empty hammer vault. It saw the thief."'] },
+      outro: ["Thrain watches your first steel cool. \"Good. Now ye're ready.\"", "\"The Golem has guarded the empty vault since the night the hammer went missing. <b>It saw the thief.</b> Stone remembers.\""] },
     { id: 'golem', title: 'Chapter 12 · The Golem\'s Vault', teller: 'thrain',
-      intro: ['"The Golem has stood in the hammer vault for a hundred years," says Thrain. "It lets no one pass. Not even me."'],
+      intro: ["\"The Golem has stood in the hammer vault for twenty years,\" says Thrain. \"It lets no one pass. Not even me.\"", "\"Beat it, and maybe it'll show us what it saw.\""],
       goals: [{ text: 'Defeat the Golem (Iron Hills Lv 12)', spot: 'mine', done: () => beat('golem') }],
       reward: { label: '2 Emeralds + 140 XP', give: () => { st().stockpile.emerald += 2; App.addXP(140); } },
-      outro: ['Carved on the vault wall by the Golem\'s own stone hand: a man in fine robes, holding the hammer.', 'On his finger, a silver ring.'] },
-    { id: 'kings', title: 'Chapter 13 · Two Kings', teller: 'thrain',
-      intro: ['"Both kings were paid by the same man," Thrain growls. "I\'d stake my beard on it."', '"Clear the keeps, climb to their halls, and make them talk."'],
+      outro: ["The Golem crumbles. On the wall behind it, scratched deep by its own stone fingers, is the thief: a thin man in fine robes, holding the great hammer.", "On his finger, a silver ring. On the ring, a ship with a sail.", "Thrain goes white. \"<b>That's the Old King's steward.</b> He came here with gifts the summer before the fire.\""] },
+    { id: 'trail', title: 'Chapter 13 · The Steward\'s Trail', teller: 'maren',
+      intro: ["Back in Ashford, Maren listens to everything without a word. Then she fetches a box of the Old King's letters she saved from the inn.", "\"The King's steward was called <b>Morvane</b>,\" she says. \"Clever. Tidy. Never smiled. He kept the King's keys and the King's books, and he paid the goblins and the dwarves to fight each other while he robbed the realm.\"", "\"The two kings will know where he went, but their halls are deep. Grow strong, and help our people. They remember things they don't know they know.\""],
+      goals: [
+        { text: 'Reach Whispering Wood Lv 25', spot: 'forest', done: () => landLv('forest') >= 25 },
+        { text: 'Reach Iron Hills Lv 25', spot: 'mine', done: () => landLv('mine') >= 25 },
+        { text: 'Help Ashford\'s people: finish 2 side quests', done: () => Object.keys((st().quests || {}).done || {}).length >= 2 },
+      ],
+      reward: { label: '120 gold + 150 XP', give: () => { st().stockpile.gold += 120; App.addXP(150); } },
+      outro: ["Everything the villagers remember points the same way: Morvane took the King's treasures, the dwarves' hammer and the Crown's binding stone, and sailed away on his silver ship the night Ashford burned.", "\"The kings were his dogs,\" says Maren. \"Make them tell you where he went.\""] },
+    { id: 'kings', title: 'Chapter 14 · Two Kings', teller: 'thrain',
+      intro: ["\"Both kings took the steward's money,\" Thrain growls. \"I'd stake my beard on it.\"", "\"The Goblin King sits in the deepest wood; the Dwarf King behind the last door in the hills. Clear the way, climb to their halls, and make them talk.\""],
       goals: [
         { text: 'Defeat the Goblin King (Forest Lv 35)', spot: 'forest', done: () => beat('goblinking') },
         { text: 'Defeat the Dwarf King (Iron Hills Lv 35)', spot: 'mine', done: () => beat('dwarfking') },
       ],
       reward: { label: '2 Gold bars + 200 XP', give: () => { st().stockpile.goldbar += 2; App.addXP(200); } },
       panel: 'kings',
-      outro: ['Two letters. One seal. One name: M.', 'Maren goes pale. "Morvane," she whispers. "The King\'s steward."'] },
-    { id: 'crown', title: 'Chapter 14 · The Old King\'s Crown', teller: 'maren',
-      intro: ['"Five shards, gold bars, and Bram\'s best work," says Maren. "Let\'s make the Crown whole."'],
+      outro: ["Each king kept the steward's letters, as proof in case he ever turned on them. Two letters, one silver seal, one signature: <b>Morvane.</b>", "The last letter says where he went: \"beyond the map, with the regalia, where no king will follow.\"", "But first, the Crown. While it lies broken, the dragon Emberwyrm is free to burn."] },
+    { id: 'crown', title: 'Chapter 15 · The Old King\'s Crown', teller: 'maren',
+      intro: ["\"Five shards, three bars of gold, and Bram's best work,\" says Maren. \"Let's make the Crown whole.\"", "\"With the Crown, we can bind the dragon again, or set it free. I've not decided which is kinder.\""],
       goals: [{ text: 'Forge the 👑 Old King\'s Crown (5 shards + 3 gold bars)', spot: 'craft', done: () => st().inventory.crown > 0 }],
       reward: { label: '3 Elderwood + 200 XP', give: () => { st().stockpile.elderwood += 3; App.addXP(200); } },
       panel: 'crown',
-      outro: ['The Crown glows — but one socket stays empty.', '"The binding stone," Maren says quietly. "Whoever holds it holds the dragon\'s chain."'] },
-    { id: 'star', title: 'Chapter 15 · Starsilver', teller: 'bram',
-      intro: ['"Only starsilver bites dragon scale," says Bram. "I\'ll need the Star Anvil — and you to bring me the metal."'],
+      outro: ["The Crown glows in Bram's hands, but one socket stays empty.", "\"The binding stone,\" Maren says. \"Morvane took it. Whoever holds it holds the dragon's chain. <b>That's why Emberwyrm burned the King's hall: Morvane told it to.</b>\""] },
+    { id: 'star', title: 'Chapter 16 · Starsilver', teller: 'bram',
+      intro: ["\"Only starsilver bites dragon scale,\" says Bram. \"I'll need the Star Anvil, and you to bring me the metal.\"", "\"Emberwyrm isn't evil. It's chained, and it hates the chain. But it'll still burn you to the bone.\""],
       goals: [
         { text: 'Build the Star Anvil (Lv 35)', spot: 'craft', done: () => !!st().stations.staranvil },
         { text: 'Forge any mythic gear', spot: 'craft', done: () => ownsTier(4) },
       ],
       reward: { label: '250 XP', give: () => { App.addXP(250); } },
-      outro: ['Bram hands you the finished blade without a word.', 'Then: "Come back. That\'s an order."'] },
-    { id: 'dragon', title: 'Chapter 16 · Emberwyrm', teller: 'maren',
-      intro: ['"Climb the fire mountain," says Maren. "Take water. Take your ward. And come home."'],
+      outro: ["Bram hands you the finished blade without a word.", "Then: \"Come back. That's an order.\""] },
+    { id: 'dragon', title: 'Chapter 17 · Emberwyrm', teller: 'maren',
+      intro: ["\"Climb the fire mountain,\" says Maren. \"Take water for the flames and your elderwood ward. Break Morvane's chain and the dragon goes free.\"", "\"And {name}: come home.\""],
       goals: [
         { text: 'Carry 3 💧 Water flasks', spot: 'craft', done: () => st().inventory.flask >= 3 },
         { text: 'Carry an Elderwood ward', spot: 'craft', done: () => st().inventory.elderward > 0 },
@@ -174,13 +183,52 @@ window.Story = (() => {
       ],
       reward: null,
       panel: 'chain',
-      outro: ['The dragon flies free into the smoke. In its hoard you find the Old King\'s journal.', 'Its last page names the one who did all this: Morvane.'] },
+      outro: ["With the chain broken, Emberwyrm rises into the smoke and is gone. It does not look back.", "In its hoard you find the Old King's own journal. The last page names the man who did all this: Morvane.", "Beneath it, a scrap of chart: a silver-sailed ship, heading for lands beyond the edge of the realm."] },
     { id: 'beyond', title: 'Epilogue · Beyond the Realm', teller: 'journal',
       intro: ['"If anyone reads this: it was Morvane. Find the regalia. Put it right."', 'Morvane sailed beyond the map with the Lost Regalia. To follow him you\'ll need the whole Wayfarer\'s Chart — and a boat.'],
       goals: [{ text: 'Complete the Wayfarer\'s Chart', done: () => (st().chart || 0) >= Data.CHART_PIECES }],
       reward: null,
       outro: ['To be continued…'] },
   ];
+
+  // ---------- four Acts: one place, one enemy, one question each ----------
+  const ACTS = [
+    { n: 'I', title: 'Ashes', from: 0, question: 'Who burned Ashford?',
+      open: ['Goblins burned Ashford, or so everyone says. But goblins don\'t plan, and they don\'t keep their word.', 'Rebuild what you can, and find out who really sent them.'] },
+    { n: 'II', title: 'Fire and Salt', from: 5, question: 'Who is M.?',
+      open: ['What you know: someone who signs his name <b>M.</b> paid the goblins to burn Ashford, and bought them dwarf-made weapons.', 'Now you need iron to fight back, and the people of the coast saw more that night than they\'ve said.'] },
+    { n: 'III', title: 'Iron Oaths', from: 10, question: 'Where did the steward go?',
+      open: ['What you know: M. served the Old King and kept his keys and books. He paid the goblins with his own coins, emptied the King\'s summer vault onto a silver-sailed ship, and burned Ashford to hide the theft.', 'The dwarves lost more to him than anyone. Win their trust.'] },
+    { n: 'IV', title: 'The Crown', from: 15, question: 'How do we put it right?',
+      open: ['What you know: the steward <b>Morvane</b> stole the dwarves\' hammer and the Crown\'s binding stone, set the dragon on the Old King, and sailed beyond the map with the regalia.', 'Re-forge the Crown. Break the dragon\'s chain. Then follow him.'] },
+  ];
+  const actOf = c => ACTS.filter(a => c >= a.from).at(-1);
+  // The Mystery: what you've worked out, in plain words. [chapter that reveals it, what you now know]
+  const MYSTERY = [
+    [1, 'Someone paid the goblins. They were carrying fresh Ashford coin.'],
+    [3, 'The stolen bell was signed "For services rendered. — M." Goblins can\'t write: <b>M. hired them to burn Ashford.</b>'],
+    [4, 'Grak\'s axe was dwarf-made. Someone bought dwarf weapons for the goblins.'],
+    [5, 'The dwarves believe a surface-dweller stole something from them.'],
+    [6, 'M. had his own coins struck, stamped with a silver ship seal.'],
+    [7, 'A silver-sailed ship emptied the King\'s summer vault the night Ashford burned. <b>The fire hid the theft.</b>'],
+    [8, '"Received in full. — M." on a royal tally sheet: <b>M. worked for the King.</b>'],
+    [9, 'Ysolde knew him: the Old King\'s keeper of keys and books, a man who never smiled.'],
+    [11, 'The dwarves\' great hammer, the only tool that can re-forge the Crown, was stolen twenty years ago.'],
+    [12, 'The Golem saw the thief: <b>the Old King\'s steward</b>, wearing the silver ship ring.'],
+    [13, 'The steward\'s name is <b>Morvane</b>. He paid goblins and dwarves to fight each other while he robbed the realm.'],
+    [14, 'Both kings took Morvane\'s gold. He sailed "beyond the map" with the regalia.'],
+    [15, 'Morvane took the Crown\'s binding stone, and with it, the dragon\'s chain. He set Emberwyrm on the Old King.'],
+    [17, 'The dragon is free. Morvane\'s ship sailed beyond the edge of the realm.'],
+  ];
+  function mysteryHtml() {
+    const c = ensure().chapter || 0;
+    const qclues = (window.Quests ? Quests.QUESTS : []).filter(q => (st().quests || {}).done?.[q.id]);
+    return `<p class="tab-sub">Everything you've worked out so far, in plain words.</p>` + ACTS.filter(a => c >= a.from).map(a => {
+      const known = MYSTERY.filter(([at]) => c > at && actOf(at) === a);
+      return `<div class="jchap${a === actOf(c) ? ' now' : ''}"><div class="jc-title">Act ${a.n} · ${a.title}</div><p class="story-text"><b>❓ ${a.question}</b></p>
+        <ul class="goals clues">${known.map(([, x]) => `<li>🔍 ${x}</li>`).join('') || '<li class="later">Nothing yet. Keep going.</li>'}</ul></div>`;
+    }).join('') + (qclues.length ? `<div class="jchap"><div class="jc-title">From the villagers</div><ul class="goals clues">${qclues.map(q => `<li>🔍 ${q.clue} <small>(${q.title})</small></li>`).join('')}</ul></div>` : '');
+  }
 
   // First visit to each place on the map.
   const PLACES = {
@@ -329,11 +377,21 @@ window.Story = (() => {
   // Called on returning to the map: finish the chapter if every goal is met.
   // Saves from before the story rewrite: move to the matching new chapter (finishing any whose goals
   // are already met, quietly), and mark the land tales already passed as read (they stay in the Journal).
-  const OLD_CHAPTER = [0, 2, 5, 7, 13, 16];
+  const OLD_CHAPTER = [0, 2, 5, 7, 14, 17];
   function migrate() {
     const s = ensure();
-    if (s.v === 2) return;
-    s.v = 2;
+    if (s.v === 3) return;
+    if (s.v === 2) {   // the Steward's Trail was added as chapter 13: later chapters move up one
+      s.v = 3;
+      if ((s.chapter || 0) >= 13) {
+        s.chapter++;
+        const shown = {}; Object.keys(s.shown || {}).forEach(k => { shown[+k >= 13 ? +k + 1 : k] = true; }); s.shown = shown;
+        s.shown[13] = true;
+      }
+      App.save();
+      return;
+    }
+    s.v = 3;
     if (App.state.profile) {
       let c = OLD_CHAPTER[Math.min(s.chapter || 0, OLD_CHAPTER.length - 1)];
       while (c < CHAPTERS.length - 1 && CHAPTERS[c].goals.every(g => g.done())) c++;
@@ -357,6 +415,7 @@ window.Story = (() => {
       s.shown ||= {};
       if (!s.shown[s.chapter]) {   // the current chapter's opening lines, once
         s.shown[s.chapter] = true; App.save();
+        await actCard(s.chapter);
         const ch = CHAPTERS[s.chapter];
         await Lore.say({ who: ch.teller, title: `📜 ${ch.title}`, lines: [...ch.intro, goalList(ch)] });
       }
@@ -368,13 +427,25 @@ window.Story = (() => {
         Sound.sfx('victory');
         await Lore.say({ who: ch.teller, title: `✓ ${ch.title}`, lines: [...ch.outro, ...(ch.reward ? [`<span class="reward">Reward: <b>${ch.reward.label}</b></span>`] : [])] });
         if (ch.panel) await Lore.panel(ch.panel);
+        // Each finished chapter turns up the next page of the Old King's diary, in order (two if you're behind).
+        for (let i = 0; i < 2 && Lore.nextPage() && (i === 0 || Lore.nextPage() <= s.chapter); i++) Lore.findPage();
+        if (ch.id === 'dragon') Lore.findPage(19);   // the page about the Crown, found in the dragon's hoard with the journal
+        await Lore.playQueued();
         const next = CHAPTERS[s.chapter];
         s.shown[s.chapter] = true; App.save();
+        await actCard(s.chapter);
         await Lore.say({ who: next.teller, title: `📜 ${next.title}`, lines: [...next.intro, goalList(next)] });
       }
       await Quests.check();
     } finally { checking = false; }
     if (!document.getElementById('screen-home').classList.contains('hidden')) World.render();
+  }
+  // A new Act: a short recap of what you know, and the question that drives the next stretch.
+  async function actCard(c) {
+    const a = ACTS.find(x => x.from === c);
+    if (!a) return;
+    Sound.sfx('reveal');
+    await Lore.say({ who: 'maren', title: `📖 Act ${a.n} · ${a.title}`, lines: [...a.open, `<span class="q-next">❓ <b>${a.question}</b></span>`] });
   }
   const goalList = ch => `<ul class="goals">${ch.goals.map(g => `<li class="${g.done() ? 'done' : ''}">${g.done() ? '✓' : '○'} ${g.text}</li>`).join('')}</ul>`;
 
@@ -382,7 +453,7 @@ window.Story = (() => {
   function banner() {
     if (!App.state.profile) return '';
     const ch = chapter(), next = ch.goals.find(g => !g.done());
-    return `<button class="quest-banner" id="quest-banner"><span>📜 ${ch.title}</span><small>${next ? next.text : 'All done! Return to the map.'}</small></button>`;
+    return `<button class="quest-banner" id="quest-banner"><span>📜 Act ${actOf(ensure().chapter).n} · ${ch.title}</span><small>${next ? next.text : 'All done! Return to the map.'}</small></button>`;
   }
 
   // The Journal: Chapters · Tales of the lands · Lost pages · People.
@@ -391,19 +462,24 @@ window.Story = (() => {
     const s = ensure(), el = document.getElementById('journal-list');
     migrate();
     const pages = (s.pages || []).length, people = Object.keys(s.met || {}).length;
-    const tabs = [['chapters', 'Chapters', `${Math.min(s.chapter + 1, CHAPTERS.length)}/${CHAPTERS.length}`], ['tales', 'Tales', 'of the lands'], ['quests', 'Quests', Quests.count()], ['pages', 'Pages', `${pages}/${Lore.PAGES.length}`], ['people', 'People', `${people} met`]];
+    const tabs = [['chapters', 'Chapters', `${Math.min(s.chapter + 1, CHAPTERS.length)}/${CHAPTERS.length}`], ['mystery', 'Mystery', ACTS.length ? `Act ${actOf(s.chapter).n}` : ''], ['quests', 'Quests', Quests.count()], ['tales', 'Tales', 'of the lands'], ['pages', 'Pages', `${pages}/${Lore.PAGES.length}`], ['people', 'People', `${people} met`]];
     let body = '';
+    const chapterCard = (ch, i) => {
+      if (i > s.chapter) return `<div class="jchap locked"><b>${ch.title.split('·')[0]}· ???</b></div>`;
+      const done = i < s.chapter, T = Lore.CAST[ch.teller];
+      return `<div class="jchap${done ? ' done' : ' now'}"><div class="jc-title">${done ? '✓ ' : ''}${ch.title}</div>
+        <div class="jc-teller"><span class="remark-pic">${T.pic()}</span>told by ${T.name}</div>
+        ${ch.intro.map(l => `<p class="story-text">${fill(l)}</p>`).join('')}${goalList(ch)}
+        ${done && ch.outro ? ch.outro.map(l => `<p class="story-text outro">${fill(l)}</p>`).join('') : ''}
+        ${ch.reward ? `<p class="reward">${done ? 'Earned' : 'Reward'}: ${ch.reward.label}</p>` : ''}</div>`;
+    };
     if (jtab === 'chapters') {
       body = CHAPTERS.map((ch, i) => {
-        if (i > s.chapter) return `<div class="jchap locked"><b>${ch.title.split('·')[0]}· ???</b></div>`;
-        const done = i < s.chapter, T = Lore.CAST[ch.teller];
-        return `<div class="jchap${done ? ' done' : ' now'}"><div class="jc-title">${done ? '✓ ' : ''}${ch.title}</div>
-          <div class="jc-teller"><span class="remark-pic">${T.pic()}</span>told by ${T.name}</div>
-          ${ch.intro.map(l => `<p class="story-text">${fill(l)}</p>`).join('')}${goalList(ch)}
-          ${done && ch.outro ? ch.outro.map(l => `<p class="story-text outro">${fill(l)}</p>`).join('') : ''}
-          ${ch.reward ? `<p class="reward">${done ? 'Earned' : 'Reward'}: ${ch.reward.label}</p>` : ''}</div>`;
+        const act = ACTS.find(a => a.from === i);
+        return (act && i <= s.chapter ? `<div class="tier-h act-h">Act ${act.n} · ${act.title} <small>❓ ${act.question}</small></div>` : '') + chapterCard(ch, i);
       }).join('') + '<button class="link" id="j-intro">📖 Read the opening tale again</button><br><button class="link" id="j-tips">💬 Show Maren\'s tips again</button>';
-    } else if (jtab === 'tales') body = Lore.talesHtml();
+    } else if (jtab === 'mystery') body = mysteryHtml();
+    else if (jtab === 'tales') body = Lore.talesHtml();
     else if (jtab === 'pages') body = Lore.pagesHtml();
     else if (jtab === 'quests') body = Quests.journalHtml();
     else body = Lore.peopleHtml();
@@ -432,5 +508,5 @@ window.Story = (() => {
   // Which map spot the story wants you at next (it glows on the map early on).
   const nextSpot = () => { const g = chapter().goals.find(x => !x.done()); return g && g.spot; };
 
-  return { nextSpot, GAME, ORIGINS, title, create, intro, check, banner, journal, visit, flag, ensure, countUp, CHAPTERS, migrate };
+  return { ACTS, actOf, nextSpot, GAME, ORIGINS, title, create, intro, check, banner, journal, visit, flag, ensure, countUp, CHAPTERS, migrate };
 })();
