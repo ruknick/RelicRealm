@@ -24,7 +24,7 @@ window.Craft = (() => {
       + Object.entries(items).map(([k, n]) =>
       `<span class="cost ${has(k, n) ? '' : 'short'}"><span class="wicon">${iconOf(Data.ITEMS[k])}</span>${n} ${Data.ITEMS[k].name}</span>`).join('');
   }
-  const TILE = { herring: 'fish', wood: 'wood', stone: 'stone', hide: 'hide', food: 'berries', gold: 'gold', iron: 'ore', coal: 'coal', water: 'water', oak: 'oak', ironwood: 'ironwood', elderwood: 'elderwood', silver: 'silver', starsilver: 'starsilver', charcoal: 'charcoal', steel: 'steel', starbar: 'starbar', dragonscale: 'dragonscale', goldbar: 'goldbar', ironbar: 'ironbar', silverbar: 'silverbar', leather: 'leather', scrapiron: 'scrapiron', shell: 'shell' };
+  const TILE = { herring: 'fish', wood: 'wood', stone: 'stone', hide: 'hide', food: 'berries', gold: 'gold', iron: 'ore', coal: 'coal', water: 'water', oak: 'oak', ironwood: 'ironwood', elderwood: 'elderwood', silver: 'silver', starsilver: 'starsilver', steel: 'steel', starbar: 'starbar', dragonscale: 'dragonscale', goldbar: 'goldbar', ironbar: 'ironbar', silverbar: 'silverbar', leather: 'leather', finefish: 'salmon', pearl: 'pearl', egg: 'egg', honey: 'honey', mushroom: 'mushroom', emerald: 'emerald', sapphire: 'sapphire', ruby: 'ruby' };
   const tileFor = k => TILE[k] || k;
 
   function card(r) {
@@ -278,7 +278,7 @@ window.Craft = (() => {
     let label;
     if (r.makes) { Object.entries(r.makes).forEach(([k, n]) => { st().stockpile[k] += n * times; App.bountyEvent(`smelt:${k}`, n * times); }); label = `+${Object.entries(r.makes).map(([k, n]) => `${n * times} ${Data.RESOURCES[k].label}`).join(', ')}!`; }
     else if (it.gear) { App.addGear(id); label = `${it.name} forged!`; }
-    else { st().inventory[id] = (st().inventory[id] || 0) + 1; label = `${it.name} ${r.tier === 'potion' ? 'brewed' : r.tier === 'food' ? 'cooked' : isKit(r) ? 'made' : 'crafted'}!`; }
+    else { st().inventory[id] = (st().inventory[id] || 0) + (r.tier === 'food' && Town.has('bakery') ? 2 : 1); label = `${it.name} ${r.tier === 'potion' ? 'brewed' : r.tier === 'food' ? 'cooked' : isKit(r) ? 'made' : 'crafted'}!`; }
     // First weapon / tool? Wield it straight away.
     if (it.gear) {
       const slot = Data.slotOf(id);

@@ -5,7 +5,7 @@ window.Data = (() => {
     wood:      { label: 'Pine', primary: true },
     stone:     { label: 'Stone', primary: true },
     hide:      { label: 'Hide', primary: true },
-    food:      { label: 'Berries', primary: true },
+    food:      { label: 'Fruit', primary: true },
     gold:      { label: 'Gold', primary: true },
     iron:      { label: 'Iron ore', primary: true },
     coal:      { label: 'Coal', primary: true },
@@ -15,27 +15,20 @@ window.Data = (() => {
     elderwood: { label: 'Elderwood' },
     silver:    { label: 'Silver' },
     starsilver:{ label: 'Starsilver' },
-    charcoal:  { label: 'Charcoal' },
     steel:     { label: 'Steel bar' },
     ironbar:   { label: 'Iron bar' },
     silverbar: { label: 'Silver bar' },
     leather:   { label: 'Leather' },
-    scrapiron: { label: 'Scrap iron' },
-    shell:     { label: 'Crab shell' },
     starbar:   { label: 'Starsilver bar' },
     herring:   { label: 'Herring' },
     wheat:     { label: 'Wheat' },
-    apple:     { label: 'Apples' },
     egg:       { label: 'Eggs' },
     meat:      { label: 'Meat' },
     mushroom:  { label: 'Wild mushrooms' },
-    salmon:    { label: 'Salmon' },
+    finefish:  { label: 'Fine fish' },
     honey:     { label: 'Wild honey' },
-    swordfish: { label: 'Swordfish' },
-    kingfish:  { label: 'Golden kingfish' },
     dragonscale: { label: 'Dragon scale' },
     pearl:     { label: 'Pearl' },
-    coral:     { label: 'Coral' },
     goldbar:   { label: 'Gold bar' },
     emerald:   { label: 'Emerald' },
     sapphire:  { label: 'Sapphire' },
@@ -127,7 +120,7 @@ window.Data = (() => {
     helmet1: gear('Leather cap', 'helmet', 1),      body1: gear('Leather jerkin', 'body', 1),
     legs1:   gear('Leather leggings', 'legs', 1),   gloves1: gear('Leather gloves', 'gloves', 1),
     shield1: gear('Wooden buckler', 'shield', 1),
-    shellshield: gear('Shellback buckler', 'shield', 2, { sea: true, art: 'gear:shield:2', desc: 'Sea gear · iron-strong crab shell, no forge needed · catches blows before they reach you.' }),
+    shellshield: gear('Shellback buckler', 'shield', 2, { sea: true, art: 'gear:shield:2', desc: 'Sea gear · iron-strong lacquered shell, no forge needed · catches blows before they reach you.' }),
     helmet2: gear('Iron helm', 'helmet', 2),        body2: gear('Iron mail', 'body', 2),
     legs2:   gear('Iron greaves', 'legs', 2),       gloves2: gear('Iron gauntlets', 'gloves', 2),
     shield2: gear('Iron-rimmed shield', 'shield', 2),
@@ -269,7 +262,7 @@ window.Data = (() => {
   const MAT_LABEL = { wood: 'wood', stone: 'stone', iron: 'iron', plant: 'thorns', creature: 'creatures', other: 'that' };
 
   // ---------- tile families: rarer woods & ores match with the common one ----------
-  const FAMILY = { egg: 'hay', mushroom: 'berries', honey: 'berries', salmon: 'fish', swordfish: 'fish', kingfish: 'fish', oak: 'wood', ironwood: 'wood', elderwood: 'wood', silver: 'ore', starsilver: 'ore', pearl: 'fish', emerald: 'stone', sapphire: 'stone', ruby: 'stone' };
+  const FAMILY = { egg: 'hay', mushroom: 'berries', honey: 'berries', finefish: 'fish', oak: 'wood', ironwood: 'wood', elderwood: 'wood', silver: 'ore', starsilver: 'ore', pearl: 'fish', emerald: 'stone', sapphire: 'stone', ruby: 'stone' };
   // Rares that only show up in one land (gems glint in Iron Hills rock, not forest stones).
   const RARE_LAND = { egg: 'farm', emerald: 'mine', sapphire: 'mine', ruby: 'mine' };
   const family = t => FAMILY[t] || t;
@@ -284,32 +277,25 @@ window.Data = (() => {
     mushroom:   L => (L <= 4 ? 6 : L <= 12 ? 12 : 16),
     egg:        L => (L <= 4 ? 8 : L <= 12 ? 12 : 16),
     honey:      L => (L <= 11 ? 0 : L <= 20 ? 4 : 9),
-    salmon:     L => (L <= 5 ? 4 : L <= 14 ? 12 : 18),
-    swordfish:  L => (L <= 14 ? 0 : L <= 24 ? 4 : 9),
-    kingfish:   L => (L <= 24 ? 0 : L <= 30 ? 2 : 5),
+    finefish:   L => (L <= 5 ? 4 : L <= 14 ? 12 : L <= 24 ? 16 : 20),
     emerald:    L => (L <= 6 ? 4 : L <= 15 ? 7 : 9),
     sapphire:   L => (L <= 6 ? 1 : L <= 15 ? 4 : 7),
     ruby:       L => (L <= 11 ? 0 : L <= 20 ? 2 : 5),
   };
   const RARE_INFO = {
-    oak:        { use: 'Oak hafts for iron gear, longbows — and burned into charcoal for steel.' },
+    oak:        { use: 'Oak hafts for iron gear and longbows.' },
     ironwood:   { use: 'Hafts for steel gear and the ironwood war bow.' },
     elderwood:  { use: 'Elderwood never burns — the key to surviving dragonfire.' },
     silver:     { use: 'Crystal keys and silver amulet chains.' },
     starsilver: { use: 'The mythic metal. After the dragon, it forges legends.' },
     pearl:      { use: 'Pearls glow in the dark. Forge a Pearl sabre — light, quick, and deadly to creatures of the dark.' },
-    coral:      { use: 'Hard as iron, no forge needed. Carve a Coral spear — bane of sea creatures.' },
     emerald:    { use: 'Set it in silver for a Rootstone amulet: your matches chip any obstacle.' },
     sapphire:   { use: 'Set it in silver for a Tidestone amulet: big matches charge more ⚡.' },
     ruby:       { use: 'Set it in silver for an Emberstone amulet: match-strikes on monsters hit harder.' },
     egg:        { use: 'A fresh egg (+2 ❤️) — the heart of a Farmhouse pie and a Honey cake.' },
-    mushroom:   { use: 'Better than berries (+3 ❤️), and the heart of a salmon pie.' },
+    mushroom:   { use: 'Better than fruit (+3 ❤️), sleep potions, and the heart of a fish pie.' },
     honey:      { use: 'Wild honey (+5 ❤️) — bake it into honey cakes.' },
-    salmon:     { use: 'A fine fish (+5 ❤️) — bake it into a salmon & mushroom pie.' },
-    swordfish:  { use: 'A great fish (+8 ❤️) — grill it into a swordfish steak.' },
-    kingfish:   { use: 'The rarest fish in the sea (+12 ❤️) — the heart of a Kingfish feast.' },
-    scrapiron:  { use: 'Goblins carry bits of looted metal. Smelt 3 into an iron bar at the Smelter.' },
-    shell:      { use: 'Hard as iron. Five make a Shellback buckler at the Workbench.' },
+    finefish:   { use: 'Salmon, swordfish, now and then a golden kingfish (+6 ❤️) — the heart of pies and feasts.' },
   };
 
   // ---------- finds ----------
@@ -360,13 +346,10 @@ window.Data = (() => {
     // Smelting & tanning: raw materials become bars and leather
     { id: 'leather',  tier: 'smelt', station: 'workbench', name: 'Tan leather', icon: '🟫', cost: { hide: 2, wood: 1 }, makes: { leather: 1 }, desc: 'Cure hides over an oak-bark fire into tough leather.' },
     { id: 'ironbar',  tier: 'smelt', station: 'smelter', name: 'Smelt iron bars', icon: '▬', cost: { iron: 2, coal: 1 }, makes: { ironbar: 1 }, desc: 'Melt iron ore down into a bar for the forge.' },
-    { id: 'scrapbar', tier: 'smelt', station: 'smelter', name: 'Smelt scrap iron', icon: '▬', cost: { scrapiron: 3, coal: 1 }, makes: { ironbar: 1 }, desc: 'Goblin junk melts down into good iron.' },
     { id: 'silverbar', tier: 'smelt', station: 'smelter', name: 'Smelt silver bars', icon: '▬', cost: { silver: 2, coal: 1 }, makes: { silverbar: 1 }, desc: 'For amulet chains and crystal keys.' },
     { id: 'goldbar',  tier: 'smelt', station: 'smelter', name: 'Smelt a gold bar', icon: '🟨', cost: { gold: 6, coal: 1 }, makes: { goldbar: 1 }, desc: 'Melt gold nuggets down into a bar fit for a crown.' },
-    { id: 'charcoal', tier: 'smelt', station: 'smelter', name: 'Burn charcoal', icon: '⚫', cost: { oak: 2 }, makes: { charcoal: 4 }, desc: 'Slow-burn oak into charcoal for steel.' },
-    { id: 'pinecoal', tier: 'smelt', station: 'smelter', name: 'Burn pine charcoal', icon: '⚫', cost: { wood: 6 }, makes: { charcoal: 2 }, desc: 'Pine burns fast and smoky — more wood for less charcoal, but you always have pine.' },
-    { id: 'starbar',  tier: 'smelt', station: 'dforge', name: 'Smelt starsilver bars', icon: '✨', cost: { starsilver: 3, charcoal: 2 }, makes: { starbar: 1 }, desc: 'The mythic metal — only a dwarven fire can melt it.' },
-    { id: 'steel',    tier: 'smelt', station: 'dforge', name: 'Forge steel bars', icon: '🔩', cost: { ironbar: 2, charcoal: 2, water: 1 }, makes: { steel: 1 }, desc: 'Iron bars + charcoal, folded and quenched — the dwarven way.' },
+    { id: 'starbar',  tier: 'smelt', station: 'dforge', name: 'Smelt starsilver bars', icon: '✨', cost: { starsilver: 3, coal: 3 }, makes: { starbar: 1 }, desc: 'The mythic metal — only a dwarven fire can melt it.' },
+    { id: 'steel',    tier: 'smelt', station: 'dforge', name: 'Forge steel bars', icon: '🔩', cost: { ironbar: 2, coal: 3, water: 1 }, makes: { steel: 1 }, desc: 'Iron bars, a hot coal fire, folded and quenched — the dwarven way.' },
     { id: 'goldkey',    tier: 'keys', station: 'workbench', cost: { gold: 6 }, items: { key: 2 } },
     { id: 'crystalkey', tier: 'keys', station: 'forge', cost: { silverbar: 1, water: 3 }, items: { goldkey: 2 } },
     { id: 'crown',    tier: 'crown', station: 'forge', cost: { goldbar: 3 }, shards: 5 },
@@ -381,7 +364,7 @@ window.Data = (() => {
     { id: 'bow3',  tier: 'weapon', station: 'dforge', cost: { ironwood: 4, leather: 1, steel: 1 } },
     { id: 'sword4', tier: 'weapon', station: 'staranvil', cost: { starbar: 4, elderwood: 1, leather: 1 } },
     { id: 'bow4',   tier: 'weapon', station: 'staranvil', cost: { elderwood: 5, starbar: 1, leather: 1 } },
-    { id: 'coralspear', tier: 'weapon', station: 'workbench', cost: { coral: 5, wood: 2, leather: 1 } },
+    { id: 'coralspear', tier: 'weapon', station: 'workbench', cost: { pearl: 2, wood: 3, leather: 1 } },
     { id: 'pearlsabre', tier: 'weapon', station: 'forge', cost: { pearl: 3, ironbar: 2, oak: 1 } },
     // Tools
     { id: 'waxe1', tier: 'tool', station: 'workbench', cost: { wood: 3, stone: 3 } },
@@ -399,7 +382,7 @@ window.Data = (() => {
     { id: 'legs1',   tier: 'armor', station: 'workbench', cost: { leather: 3 } },
     { id: 'gloves1', tier: 'armor', station: 'workbench', cost: { leather: 1 } },
     { id: 'shield1', tier: 'armor', station: 'workbench', cost: { wood: 4, leather: 1 } },
-    { id: 'shellshield', tier: 'armor', station: 'workbench', cost: { shell: 5, leather: 1 } },
+    { id: 'shellshield', tier: 'armor', station: 'workbench', cost: { pearl: 1, leather: 3, wood: 2 } },
     { id: 'helmet2', tier: 'armor', station: 'forge', cost: { ironbar: 2, leather: 1 } },
     { id: 'body2',   tier: 'armor', station: 'forge', cost: { ironbar: 5, leather: 2 } },
     { id: 'legs2',   tier: 'armor', station: 'forge', cost: { ironbar: 3, leather: 1 } },
@@ -437,9 +420,8 @@ window.Data = (() => {
     { id: 'chowder', tier: 'food', station: 'workbench', cost: { herring: 3, water: 2 } },
     { id: 'stew', tier: 'food', station: 'workbench', cost: { herring: 2, wheat: 2, egg: 1, water: 1 }, secret: 'stew' },   // from Maren's quest
     { id: 'honeycake', tier: 'food', station: 'workbench', cost: { honey: 2, wheat: 1, egg: 1 } },
-    { id: 'salmonpie', tier: 'food', station: 'workbench', cost: { salmon: 2, mushroom: 2, wood: 1 } },
-    { id: 'swordsteak', tier: 'food', station: 'workbench', cost: { swordfish: 1, coal: 1 } },
-    { id: 'feast',   tier: 'food', station: 'workbench', cost: { kingfish: 1, honey: 1, salmon: 1 } },
+    { id: 'salmonpie', tier: 'food', station: 'workbench', cost: { finefish: 2, mushroom: 2, wood: 1 } },
+    { id: 'feast',   tier: 'food', station: 'workbench', cost: { finefish: 3, honey: 2, wheat: 1 } },
     { id: 'flask',   tier: 'prep', station: 'workbench', cost: { water: 4, leather: 1 } },
     { id: 'elderward', tier: 'prep', station: 'workbench', cost: { elderwood: 3, water: 2 } },
     // Potions (Kitchen cauldron). Each comes in three strengths that unlock by level.
@@ -494,7 +476,7 @@ window.Data = (() => {
   const STATIONS = {
     kitchen:   { icon: '🍲', name: 'Kitchen hearth', short: 'Hearth', lv: 1, cost: {}, desc: 'Cook what you gather into meals that heal far more than raw food.' },
     workbench: { icon: '🪵', name: 'Workbench', short: 'Bench', lv: 1, cost: {}, desc: 'Wood & stone tools, leather, fences, traps.' },
-    smelter:   { icon: '🔥', name: 'Smelter', lv: 8, cost: { stone: 10, coal: 4 }, desc: 'Smelt ore into bars: iron, silver and gold. Burns charcoal.' },
+    smelter:   { icon: '🔥', name: 'Smelter', lv: 8, cost: { stone: 10, coal: 4 }, desc: 'Smelt ore into bars: iron, silver and gold.' },
     forge:     { icon: '⚒️', name: 'Forge', lv: 10, cost: { stone: 12, ironbar: 4, coal: 4 }, desc: 'Iron weapons, tools & armor, gates, amulets, the Crown.' },
     dforge:    { icon: '🏔️', name: 'Dwarven Forge', short: 'Dwarf Forge', lv: 20, cost: { stone: 20, ironbar: 10, coal: 10 }, needs: 'dwarfwin',
       desc: 'Thrain Ironbeard teaches you the dwarven way: steel bars, steel gear, bulwarks.' },
@@ -505,7 +487,7 @@ window.Data = (() => {
 
 
   // ---------- food: lowest to finest. Each counts as one ration for marching; finer food heals more. ----------
-  const FOODS = { food: 2, apple: 2, egg: 2, herring: 3, mushroom: 3, meat: 3, salmon: 5, honey: 5, swordfish: 8, kingfish: 12 };
+  const FOODS = { food: 2, egg: 2, herring: 3, mushroom: 3, meat: 3, honey: 5, finefish: 6 };
   const FOOD_ORDER = Object.keys(FOODS);   // eaten / spent lowest first
 
   // ---------- progression ----------
@@ -566,14 +548,11 @@ window.Data = (() => {
     food:  { from: 'Forest berries', use: 'The plainest food (+2 ❤️) · trail bread · marching to raids' },
     herring:   { from: 'Sunlit Coast: the common fish', use: 'Food (+3 ❤️) · fish chowder' },
     wheat:     { from: 'Golden Fields: wheat sheaves, hay bales', use: 'Bread, pies, honey cake' },
-    apple:     { from: 'Golden Fields: the orchard trees', use: 'Food (+2 ❤️)' },
     egg:       { from: 'Golden Fields: hidden in the hay, chickens', use: RARE_INFO.egg.use },
     meat:      { from: 'Golden Fields: chickens and runaway pigs', use: 'Food (+3 ❤️) · roast chicken · farmhouse pie' },
     mushroom:  { from: 'Forest: among the berries (rare)', use: RARE_INFO.mushroom.use },
     honey:     { from: 'Forest Lv 12+: among the berries', use: RARE_INFO.honey.use },
-    salmon:    { from: 'Sunlit Coast: among the fish (rare)', use: RARE_INFO.salmon.use },
-    swordfish: { from: 'Sunlit Coast Lv 15+', use: RARE_INFO.swordfish.use },
-    kingfish:  { from: 'Sunlit Coast Lv 25+ (very rare)', use: RARE_INFO.kingfish.use },
+    finefish:  { from: 'Sunlit Coast: among the fish (rare; finer catches deeper in)', use: RARE_INFO.finefish.use },
     gold:  { from: 'Gold nuggets everywhere, oysters, chests', use: 'Gold bars, gold keys, the miner\'s lamp' },
     goldbar: { from: 'Smelted from gold nuggets (Workshop)', use: 'The Old King\'s Crown' },
     iron:  { from: 'Iron Hills ore, iron veins, spoils', use: 'Smelt into iron bars (Smelter)' },
@@ -581,9 +560,7 @@ window.Data = (() => {
     ironbar: { from: 'Smelter: iron ore or goblin scrap iron', use: 'Iron gear, iron armor, gates, steel' },
     silverbar: { from: 'Smelter: silver ore', use: 'Amulet chains, crystal keys' },
     leather: { from: 'Workbench: tanned from hide', use: 'Armor, bows, sword grips, flasks' },
-    scrapiron: { from: 'Goblin raiders & cave goblins drop it', use: 'Smelts into iron bars' },
-    shell: { from: 'Shore crabs drop it', use: 'The Shellback buckler (sea shield)' },
-    starbar: { from: 'Dwarven Forge: starsilver ore + charcoal', use: 'Mythic gear at the Star Anvil' },
+    starbar: { from: 'Dwarven Forge: starsilver ore + coal', use: 'Mythic gear at the Star Anvil' },
     dragonscale: { from: 'Slaying Emberwyrm', use: 'Beyond the Known Realm… (coming)' },
     water: { from: 'Sunlit Coast', use: 'Quenching iron & steel, water flasks' },
     oak:   { from: 'Forest: oak logs among the pine — more as the Forest levels up; oak stumps from Forest Lv 6', use: RARE_INFO.oak.use },
@@ -591,10 +568,8 @@ window.Data = (() => {
     elderwood: { from: 'Forest Lv 25+ (rare), and Emberwyrm\'s hoard', use: RARE_INFO.elderwood.use },
     silver:     { from: 'Iron Hills: silver among the ore — more as the Hills level up', use: RARE_INFO.silver.use },
     starsilver: { from: 'Iron Hills Lv 25+ (rare), and boss hoards', use: RARE_INFO.starsilver.use },
-    charcoal:   { from: 'Smelter: burned oak (best) or pine', use: 'Forging steel' },
-    steel:      { from: 'Dwarven Forge: iron bars + charcoal', use: 'Steel gear and bulwarks' },
+    steel:      { from: 'Dwarven Forge: iron bars + coal', use: 'Steel gear and bulwarks' },
     pearl:      { from: 'Sunlit Coast: pearl tiles among the fish, oysters in kelp & coral', use: RARE_INFO.pearl.use },
-    coral:      { from: 'Sunlit Coast: break coral with a pick', use: RARE_INFO.coral.use },
     emerald:    { from: 'Iron Hills: glints among the stones (rare)', use: RARE_INFO.emerald.use },
     sapphire:   { from: 'Iron Hills: glints among the stones (rarer)', use: RARE_INFO.sapphire.use },
     ruby:       { from: 'Iron Hills Lv 4+: deep in the stones (rarest)', use: RARE_INFO.ruby.use },
@@ -604,7 +579,7 @@ window.Data = (() => {
     RESOURCES, ITEMS, FOODS, FOOD_ORDER, CHART_PIECES, TIER_LABEL, ARMOR_LABEL, gloveEnergy, STATIONS, STATION_ORDER, ERA, ERA_NAME, LAND_MAX, maxHp, maxEnergy, startEnergy, strength, ATTACK, TROOP_HP, underGeared, landEra,
     GRUDGE_FULL, REVENGE_WARN_TRIPS, REVENGE_COOLDOWN, REVENGE_MOVES, SHARDS, SLOTS, slotOf, tierLabel, amuletPower, RARE_LAND, DURABILITY, TYPE_INFO, hardness, gearDamage, gearRefusal, matchDamage, MATCH_DMG,
     WEAPONS, weaponDamage, MAT_LABEL, FAMILY, family, RARE, RARE_INFO, FINDS, FIND_INFO, rollFrom, SPOILS, RECIPES,
-    recipeName: r => (r.makes ? RESOURCES[Object.keys(r.makes)[0]].label + (r.id === 'scrapbar' ? ' (from scrap)' : r.id === 'pinecoal' ? ' (from pine)' : '') : ITEMS[r.id] ? ITEMS[r.id].name : r.id), RECIPE_LV,
+    recipeName: r => (r.makes ? RESOURCES[Object.keys(r.makes)[0]].label + '' : ITEMS[r.id] ? ITEMS[r.id].name : r.id), RECIPE_LV,
     backpackSize, landLevel, enemyTier, monsterPlan, TIER_NAMES, ENEMY_GEAR, ENEMY_ARMOR, CHEST_TIERS, xpForLevel, levelFromXp, levelInfo, XP, MATERIAL_INFO,
   };
 })();

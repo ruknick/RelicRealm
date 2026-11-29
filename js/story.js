@@ -109,7 +109,7 @@ window.Story = (() => {
     { id: 'crab', title: 'Chapter 8 · The King of the Shore', teller: 'wren',
       intro: ['"The King Crab has taken the harbour," says Wren. "No boat goes out while he sits on the reef."'],
       goals: [{ text: 'Defeat the King Crab (Coast Lv 8)', spot: 'ocean', done: () => beat('kingcrab') }],
-      reward: { label: '6 Crab shells + 70 XP', give: () => { st().stockpile.shell += 6; App.addXP(70); } },
+      reward: { label: '4 Pearls + 70 XP', give: () => { st().stockpile.pearl += 4; App.addXP(70); } },
       outro: ['The boats go out again, and Wren\'s grandfather finally talks:', '"A tall ship. A silver sail. Loading the king\'s crates by torchlight, the night Ashford burned."'] },
     { id: 'stones', title: 'Chapter 9 · Stones of Power', teller: 'ysolde',
       intro: ['"Sit, sit." Madame Ysolde shuffles her cards. "The gems remember the Crown, darling. Wear one."', '"And look for the silver seal. Always the silver seal."'],

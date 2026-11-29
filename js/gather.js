@@ -75,7 +75,7 @@ window.Gather = (() => {
     discover: null,
     monster: { name: 'shore crab', art: 'crab', icon: '🦀', kin: 'sea', hpMul: 1.2 },
     finds: 'ocean',
-    hint: 'Water quenches iron; fish feed your raids. Pick coral for coral, cut kelp for oysters. Pearls shimmer among the fish.',
+    hint: 'Water quenches iron; fish feed your raids. Pick coral and cut kelp for oysters. Pearls shimmer among the fish.',
   };
   // ---------- each land's own blocker (arrives at land Lv 5) ----------
   const BLOCKERS = {
@@ -85,7 +85,7 @@ window.Gather = (() => {
       intro: '💎 New: <b>Crystal clusters!</b> They take two matches beside them to shatter — and hide a little silver.' },
     farm: { kind: 'thistle', name: 'thistles', hp: 1, spreads: true, rows: [1, 6],
       intro: '🌱 New: <b>Thistles!</b> They choke the field and spread every few moves. Match beside them to pull them up.' },
-    ocean: { kind: 'barnacle', name: 'barnacle rocks', hp: 1, spreads: true, rows: [4, 6], give: 'shell',
+    ocean: { kind: 'barnacle', name: 'barnacle rocks', hp: 1, spreads: true, rows: [4, 6], give: 'pearl',
       intro: '🐚 New: <b>Barnacles!</b> They crust over the shore rows and spread with the tide. Match beside them to scrape them off.' },
   };
   const BLOCKER_LV = 5;
@@ -96,7 +96,7 @@ window.Gather = (() => {
   const clutter = () => board.pieces.length;
 
   // ---------- trip goals: two per trip, 1-3 stars ----------
-  const GOAL_RES = { farm: ['wheat', 'apple'], forest: ['wood', 'hide', 'food'], mine: ['iron', 'coal', 'stone'], ocean: ['herring', 'water', 'wood'] };
+  const GOAL_RES = { farm: ['wheat', 'food'], forest: ['wood', 'hide', 'food'], mine: ['iron', 'coal', 'stone'], ocean: ['herring', 'water', 'wood'] };
   const BREAK = { farm: ['haybale', 'molehill'], forest: ['stump', 'thorn'], mine: ['boulder', 'vein'], ocean: ['coral', 'kelp'] };
   const BREAK_NAME = { farm: 'hay bales or molehills', forest: 'stumps or thornbushes', mine: 'boulders or veins', ocean: 'coral or kelp' };
   const STAR_RARE = { farm: 'egg', forest: 'oak', mine: 'silver', ocean: 'pearl' };
@@ -238,12 +238,12 @@ window.Gather = (() => {
   LANDS.farm = {
     name: 'Golden Fields', icon: '🌾', music: 'home',
     weights: { wheat: 22, apple: 18, hay: 32, clover: 28 },
-    gives: { wheat: 'wheat', apple: 'apple', gold: 'gold' },
-    bag: ['wheat', 'apple', 'meat', 'gold'],
+    gives: { wheat: 'wheat', apple: 'food', gold: 'gold' },
+    bag: ['wheat', 'food', 'meat', 'gold'],
     obstacles: n => [...Array.from({ length: n }, (_, i) => (i % 2 ? 'molehill' : 'haybale')), ...(Math.random() < 0.35 ? ['locked'] : [])],
     grow: () => (Math.random() < 0.5 ? 'haybale' : 'molehill'),
     growMsg: { haybale: '🌾 Another hay bale gets stacked in the field!', molehill: '🕳️ A mole pops up!' },
-    event: { piece: 'pig', msg: '🐖 A pig broke out of its pen! Catch it before it bolts →', loot: ['meat', 'meat', 'apple'] },
+    event: { piece: 'pig', msg: '🐖 A pig broke out of its pen! Catch it before it bolts →', loot: ['meat', 'meat', 'food'] },
     discover: null,
     monster: { name: 'chicken', art: 'chicken', icon: '🐔', harmless: true },
     finds: 'farm',
@@ -355,7 +355,7 @@ window.Gather = (() => {
     let detail = '';
     switch (id) {
       case 'cache': for (let i = 0; i < 3; i++) addToBackpack(pick(['wood', 'stone', 'hide']), 1, cell, delay + i * 200); break;
-      case 'basket': addToBackpack(land.key === 'ocean' ? 'herring' : land.key === 'farm' ? 'apple' : 'food', 3, cell, delay); break;
+      case 'basket': addToBackpack(land.key === 'ocean' ? 'herring' : 'food', 3, cell, delay); break;
       case 'sack': addToBackpack('wheat', 4, cell, delay); break;
       case 'eggs': addToBackpack('egg', 3, cell, delay); break;
       case 'orepocket': addToBackpack('iron', 3, cell, delay); break;
@@ -432,7 +432,7 @@ window.Gather = (() => {
   }
 
   // The backpack, opened over the board.
-  const TILE_OF = { apple: 'apple', wheat: 'wheat', meat: 'meat', herring: 'fish', wood: 'wood', stone: 'stone', hide: 'hide', food: 'berries', gold: 'gold', iron: 'ore', coal: 'coal', water: 'water' };
+  const TILE_OF = { wheat: 'wheat', meat: 'meat', herring: 'fish', wood: 'wood', stone: 'stone', hide: 'hide', food: 'berries', gold: 'gold', iron: 'ore', coal: 'coal', water: 'water' };
   // Everything you've picked up this trip, one stack per kind.
   function renderPack() {
     const stack = (t, n, extra) => `<div class="bp-stack${extra ? ' sent' : ''}" title="${label(t)}"><span class="gem art g-${TILE_OF[t] || t}">${Art.tile(TILE_OF[t] || t)}</span><b>${n}</b><small>${label(t)}</small></div>`;
@@ -486,8 +486,8 @@ window.Gather = (() => {
     const name = M.name[0].toUpperCase() + M.name.slice(1);
     const gain = (t, n, d) => { addToBackpack(t, n, cell, d); got.push(`${n} ${label(t)}`); };
     if (land.key === 'farm') { gain('meat', 1 + Math.floor(Math.random() * 2), 0); if (Math.random() < 0.3) gain('egg', 1, 200); }
-    else if (land.key === 'ocean') { gain('shell', 1 + Math.floor(Math.random() * 2), 0); if (Math.random() < 0.12) gain('pearl', 1, 200); }
-    else gain('scrapiron', 1 + Math.floor(Math.random() * 2) + (p.armor >= 2 ? 1 : 0), 0);
+    else if (land.key === 'ocean') { gain('herring', 1 + Math.floor(Math.random() * 2), 0); if (Math.random() < 0.12) gain('pearl', 1, 200); }
+    else gain('iron', 1 + Math.floor(Math.random() * 2) + (p.armor >= 2 ? 1 : 0), 0);   // looted metal: it smelts like ore
     if (land.key === 'mine' && Math.random() < 0.2) {
       const gem = Data.rollFrom([['emerald', 6], ['sapphire', 3], ['ruby', run.landLv >= 12 ? 2 : 0]]);
       gain(gem, 1, 250); discoverMaterial(gem, cell);
@@ -495,12 +495,12 @@ window.Gather = (() => {
     board.toast(`${M.icon} ${name} ${M.harmless ? 'caught' : 'defeated'}! ${M.harmless ? 'You get' : 'It dropped'} ${got.join(' & ')}.`, 'win');
     if (p.carriesKey) applyFind('key', cell, 300);
     else if ((land.key === 'forest' || land.key === 'mine') && Math.random() < (land.key === 'forest' ? 0.25 : 0.15)) applyFind(land.key === 'mine' ? 'runescrap' : 'scrap', cell, 300);
-    if (land.key === 'forest' || land.key === 'mine') discoverMaterial('scrapiron', cell);
   }
 
   // Out of health: you stagger home, dropping half of what you carried.
   function collapse() {
     if (run.ended) return;
+    if (Town.has('chapel')) { finish('collapse'); return; }   // the chapel's blessing: you keep what you carried
     land.bag.forEach(t => { run.lost = (run.lost || 0) + Math.ceil(run.backpack[t] / 2); run.backpack[t] = Math.floor(run.backpack[t] / 2); });
     finish('collapse');
   }
@@ -673,7 +673,7 @@ window.Gather = (() => {
         if (run.quest && run.quest.step.type === 'clear' && !run.quest.done && ++run.qCount >= run.quest.step.n) questDone(cell);
         goalProgress('blocker');
         const B = BLOCKERS[land.key];
-        if (B.give && Math.random() < (B.give === 'silver' ? 0.6 : 0.35)) addToBackpack(B.give, 1, cell);
+        if (B.give && Math.random() < (B.give === 'silver' ? 0.6 : 0.08)) addToBackpack(B.give, 1, cell);
       }
       xp(p.kind === 'monster' ? Data.XP.monster : p.kind === 'thief' || p.kind === 'cart' || p.kind === 'crab' ? Data.XP.chase : p.kind === 'tracks' || p.kind === 'rune' ? Data.XP.discover : Data.XP.obstacle);
       switch (p.kind) {
@@ -695,16 +695,13 @@ window.Gather = (() => {
         case 'kelp': applyFind(Data.rollFrom(Data.FINDS[land.finds]), cell, 150); break;
         case 'coral':
           {
-            const n = (Data.ITEMS[w]?.tier || 1) >= 2 ? 3 : 2;
-            addToBackpack('coral', n, cell);
-            board.toast(`🪸 Coral cracked! +${n} coral`);
-            discoverMaterial('coral', cell);
+            board.toast('🪸 Coral cracked!');
           }
-          if (Math.random() < 0.3) applyFind(Data.rollFrom(Data.FINDS[land.finds]), cell, 300);
+          if (Math.random() < 0.45) applyFind(Data.rollFrom(Data.FINDS[land.finds]), cell, 300);
           break;
         case 'haybale': addToBackpack('wheat', 3, cell); board.toast('🌾 Hay bale chopped! +3 wheat'); break;
         case 'molehill':
-          addToBackpack('apple', 1, cell);
+          addToBackpack('food', 1, cell);
           if (Math.random() < 0.45) applyFind(Data.rollFrom(Data.FINDS[land.finds]), cell, 300);
           break;
         case 'boulder':
@@ -764,7 +761,7 @@ window.Gather = (() => {
         tracks: 'Goblin tracks — match next to them to follow.',
         fairticket: 'A golden fair ticket! Match right next to it to grab it.',
         rune: 'A cracked rune stone — match next to it to read it.',
-        coral: `Coral (${p.hp} HP). Only a pick can break it — gives coral for sea gear, sometimes an oyster.`,
+        coral: `Coral (${p.hp} HP). Only a pick can break it — often hides an oyster or a find.`,
         kelp: `Kelp tangle (${p.hp} HP) — something's caught in it! Only an axe can cut it.`,
         haybale: `Hay bale (${p.hp} HP). Chop it with a wood-axe for wheat.`,
         molehill: 'A molehill. Dig it with a pick — moles bury all sorts of things.',

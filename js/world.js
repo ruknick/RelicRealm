@@ -42,6 +42,7 @@ window.World = (() => {
       }
       if (qmarks.has(s.id)) marks.push('<span class="mk quest" title="quest">❗</span>');
       if (s.boss) { const wins = (st.bossWins || {})[s.boss] || 0; cls += ' bossspot'; sub = wins ? `slain ×${wins}` : s.sub; }
+      if (s.id === 'camp') sub = `fortify · Ashford ${Town.summary()}`;
       if (s.id === 'beyond') sub = st.chart >= Data.CHART_PIECES ? 'the chart is whole!' : `chart ${st.chart || 0}/${Data.CHART_PIECES}`;
       if (s.locked) cls += ' locked';
       if (s.id === beckon) cls += ' beckon';

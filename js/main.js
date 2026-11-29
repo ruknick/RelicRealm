@@ -49,6 +49,14 @@ window.App = (() => {
   }
   // Build the game state from a saved JSON string (or a fresh game if there is none).
   let cloudReady = false;
+  // Fewer, clearer materials: old stock converts to what replaced it.
+  const ITEM_SWAP = { apple: ['food', 1], salmon: ['finefish', 1], swordfish: ['finefish', 2], kingfish: ['finefish', 3], charcoal: ['coal', 1], shell: ['gold', 2], coral: ['gold', 2], scrapiron: ['iron', 1] };
+  function migrateItems(s) {
+    [s.stockpile, s.pouch].filter(Boolean).forEach(bag => Object.entries(ITEM_SWAP).forEach(([old, [to, x]]) => {
+      if (bag[old] > 0) bag[to] = (bag[to] || 0) + bag[old] * x;
+      delete bag[old];
+    }));
+  }
   function fromJson(raw) {
     const base = fresh();
     state = base;
@@ -91,6 +99,7 @@ window.App = (() => {
       // Keep everything else the save holds (packed food, bounties, fair tickets, flair…) as-is.
       Object.keys(s).forEach(k => { if (!(k in state)) state[k] = s[k]; });
       migrateGear(s);
+      migrateItems(state);
       // Raids are land milestones now (a keep every 5 land levels): trim raids banked under the old
       // rules (random tracks, map scraps) down to what the land has actually earned.
       [['goblin', 'forest'], ['dwarf', 'mine']].forEach(([e, land]) => {
@@ -144,6 +153,7 @@ window.App = (() => {
   function wear(slot, n = 1) {
     const g = state.equip[slot];
     if (!g || !Data.ITEMS[g.id].dur || g.dur <= 0) return null;   // weapons, tools & amulets never wear out
+    if (window.Town && Town.has('smithy') && Math.random() < 0.25) return null;   // tempered under a proper roof
     g.dur = Math.max(0, g.dur - n);
     if (g.dur === 0) { save(); return Data.ITEMS[g.id].name; }
     save();
@@ -151,7 +161,7 @@ window.App = (() => {
   }
 
   // ---------- your health ----------
-  const maxHp = () => Data.maxHp(level()) + (Data.amuletPower() === 'stone' ? 8 : 0) + ((state.quests && state.quests.perks && state.quests.perks.hp) || 0);
+  const maxHp = () => Data.maxHp(level()) + (Data.amuletPower() === 'stone' ? 8 : 0) + ((state.quests && state.quests.perks && state.quests.perks.hp) || 0) + (window.Town && Town.has('inn') ? 3 : 0);
   function heal(n) {
     const before = state.hp;
     state.hp = Math.min(maxHp(), state.hp + n);

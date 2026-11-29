@@ -21,7 +21,7 @@ window.Camp = (() => {
   };
 
   // Fortify points keep growing with your level (they used to stop at 16).
-  const budget = L => Math.min(45, 6 + L);
+  const budget = L => Math.min(45, 6 + L) + (window.Town && Town.has('walls') ? 4 : 0);
   // Your Storehouse keep is rebuilt stronger each era: more HP, and harder material
   // (wood → iron → steel → mythic), so low-tier raiders barely dent it.
   const KEEP_BY_ERA = { 1: { hp: 8, hard: 1, name: 'timber' }, 2: { hp: 10, hard: 2, name: 'iron-bound' }, 3: { hp: 12, hard: 3, name: 'steel-banded' }, 4: { hp: 15, hard: 4, name: 'starsilver-clad' } };
@@ -343,6 +343,7 @@ window.Camp = (() => {
 
   function render() {
     giveStarterKit();
+    Town.render();
     const L = layout(), lv = App.level, max = budget(lv), used = pointsUsed();
     document.getElementById('fort-points').innerHTML = `Points <b>${used}/${max}</b>`;
     const kinds = paletteKinds();
@@ -395,25 +396,78 @@ window.Camp = (() => {
     : `<span class="wicon">${Data.ITEMS[k].art ? Art.piece(Data.ITEMS[k].art) : Data.ITEMS[k].icon}</span>`);
   const nameOf = k => (Data.RESOURCES[k] ? Data.RESOURCES[k].label : Data.ITEMS[k].name);
   const slots = (filled, min) => { const n = Math.max(min, Math.ceil((filled + 1) / 5) * 5); return n - filled; };
+  // The bank has tabs so it never turns into one long wall of icons; empty kinds are hidden.
+  let storeTab = 'food';
+  const isMat = k => !!Data.RESOURCES[k] && !isFood(k);
+  const COOKING = ['wheat', 'egg', 'honey', 'mushroom', 'meat', 'herring', 'finefish', 'food'];   // the Food tab shows cooking ingredients too
+  // Spare gear worth breaking down: anything weaker than what you wear in that slot, or a copy of it.
+  // (Your best spare weapon is kept in case a raid takes the one in your hand.)
+  function spares() {
+    const S = App.state, out = [];
+    const bestSpareWeapon = S.gear.map((g, i) => [g, i]).filter(([g]) => Data.slotOf(g.id) === 'weapon')
+      .sort((a, b) => Data.ITEMS[b[0].id].tier - Data.ITEMS[a[0].id].tier)[0];
+    S.gear.forEach((g, i) => {
+      const slot = Data.slotOf(g.id), on = S.equip[slot];
+      if (!on || slot === 'amulet' || (bestSpareWeapon && bestSpareWeapon[1] === i)) return;
+      if (Data.ITEMS[g.id].tier < Data.ITEMS[on.id].tier || g.id === on.id) out.push(i);
+    });
+    return out;
+  }
+  const salvageOf = id => {
+    const r = Data.RECIPES.find(x => x.id === id);
+    if (!r) return { iron: 2, gold: 2 };   // spoils: melt them down
+    return Object.fromEntries(Object.entries(r.cost).filter(([k]) => Data.RESOURCES[k]).map(([k, n]) => [k, Math.max(1, Math.floor(n / 2))]));
+  };
+  function salvageAll() {
+    const S = App.state, idx = spares().sort((a, b) => b - a), got = {};
+    idx.forEach(i => {
+      Object.entries(salvageOf(S.gear[i].id)).forEach(([k, n]) => { S.stockpile[k] += n; got[k] = (got[k] || 0) + n; });
+      S.gear.splice(i, 1);
+    });
+    App.save();
+    return Object.entries(got).map(([k, n]) => `${n} ${Data.RESOURCES[k].label}`).join(', ');
+  }
+
   function renderStore() {
     const S = App.state;
-    // Everything banked: resources, plus meals and usable items (gear lives in 🧍 Warrior, defenses on the camp grid).
-    const banked = Object.keys(Data.RESOURCES).filter(k => S.stockpile[k] > 0).map(k => [k, S.stockpile[k]])
-      .concat(Object.keys(Data.ITEMS).filter(k => S.inventory[k] > 0 && !Data.ITEMS[k].gear && !Data.ITEMS[k].kit && !DEF[k]).map(k => [k, S.inventory[k]]));
-    banked.sort((a, b) => isFood(b[0]) - isFood(a[0]));
+    const res = Object.keys(Data.RESOURCES).filter(k => S.stockpile[k] > 0).map(k => [k, S.stockpile[k]]);
+    const items = Object.keys(Data.ITEMS).filter(k => S.inventory[k] > 0 && !Data.ITEMS[k].gear && !Data.ITEMS[k].kit && !DEF[k]).map(k => [k, S.inventory[k]]);
+    const TABS = {
+      food: { label: '🍖 Food', list: res.concat(items).filter(([k]) => isFood(k) || COOKING.includes(k)), note: 'Tap to pack it for the road.' },
+      mats: { label: '🪵 Materials', list: res.filter(([k]) => isMat(k) && k !== 'gold' && !COOKING.includes(k)), note: 'Used at the Workshop and Kitchen.' },
+      special: { label: '✨ Special', list: items.filter(([k]) => !isFood(k)), note: 'Keys, firepots and other things you use on the boards.' },
+      gear: { label: '⚔️ Spare gear', list: [], note: 'What you aren\'t wearing. Wear things in 🧍 Warrior.' },
+    };
+    const T = TABS[storeTab] || TABS.food;
     const empty = n => '<div class="slot empty"></div>'.repeat(n);
     const packed = App.pouchList(), size = Data.backpackSize(App.level), used = App.pouchTotal();
+    let body;
+    if (storeTab === 'gear') {
+      const sp = new Set(spares());
+      body = S.gear.length ? `<div class="slots">${S.gear.map((g, i) => { const it = Data.ITEMS[g.id]; return `<div class="slot gear${sp.has(i) ? ' spare' : ''}" title="${it.name}"><span class="wicon">${Art.piece(it.art)}</span><small>${it.name}</small></div>`; }).join('')}</div>
+        ${sp.size ? `<p class="hint">${sp.size} spare piece${sp.size > 1 ? 's are' : ' is'} weaker than (or the same as) what you wear. <button class="small" id="salvage">♻ Break down ${sp.size} for materials</button></p>` : '<p class="hint">Nothing worth breaking down.</p>'}`
+        : '<p class="hint">No spare gear — everything you own is on you.</p>';
+    } else body = T.list.length ? `<div class="slots">${T.list.map(([k, n]) => `<button class="slot${isFood(k) ? ' food' : ''}" ${isFood(k) ? `data-pack="${k}"` : 'disabled'} title="${nameOf(k)}">${picOf(k)}<b>${n}</b><small>${nameOf(k)}</small></button>`).join('')}${empty(slots(T.list.length, 5))}</div>` : '<p class="hint">Nothing here yet.</p>';
+    const count = id => (id === 'gear' ? S.gear.length : TABS[id].list.length);
     document.getElementById('fort-store').innerHTML =
       `<div class="pack-h"><b>🎒 Packed for the road</b><small>${used}/${size} backpack slots · tap to unpack</small></div>
        <div class="slots">${packed.map(k => `<button class="slot food" data-unpack="${k}">${picOf(k)}<b>${App.pouch()[k]}</b><small>${nameOf(k)}</small></button>`).join('')}${empty(slots(packed.length, 5))}</div>
-       <p class="hint pack-note">Food and potions you pack come with you on every trip, raid and boss fight — tap 🍖 on the board to eat, tap a potion to drink it. It takes up backpack space, so pack only what you'll need.${used ? ' <button class="link" id="unpack-all">Unpack all</button>' : ''}</p>
-       <div class="pack-h"><b>🏦 Storehouse</b><small>${banked.length} kinds · tap food or potions to pack</small></div>
-       <div class="slots">${banked.map(([k, n]) => `<button class="slot${isFood(k) ? ' food' : ''}" ${isFood(k) ? `data-pack="${k}"` : 'disabled'} title="${nameOf(k)}">${picOf(k)}<b>${n}</b><small>${nameOf(k)}</small></button>`).join('')}${empty(slots(banked.length, 20))}</div>`;
+       <p class="hint pack-note">Packed food and potions come with you on every trip, raid and boss fight. They take backpack space, so pack only what you'll need.${used ? ' <button class="link" id="unpack-all">Unpack all</button>' : ''}</p>
+       <div class="pack-h"><b>🏦 Storehouse</b><small>🪙 ${S.stockpile.gold} gold</small></div>
+       <div class="store-tabs">${Object.entries(TABS).map(([id, x]) => `<button class="stab${storeTab === id ? ' on' : ''}" data-stab="${id}">${x.label}<small>${count(id)}</small></button>`).join('')}</div>
+       <p class="hint">${T.note}</p>${body}`;
     const root = document.getElementById('fort-store');
+    root.querySelectorAll('[data-stab]').forEach(b => { b.onclick = () => { storeTab = b.dataset.stab; renderStore(); }; });
     root.querySelectorAll('[data-pack]').forEach(b => { b.onclick = () => { if (App.pouchPut(b.dataset.pack)) Sound.sfx('tick'); else flash('Your backpack is full.'); renderStore(); }; });
     root.querySelectorAll('[data-unpack]').forEach(b => { b.onclick = () => { App.pouchTake(b.dataset.unpack); Sound.sfx('tick'); renderStore(); }; });
     const all = document.getElementById('unpack-all');
     if (all) all.onclick = () => { App.pouchEmpty(); renderStore(); };
+    const sv = document.getElementById('salvage');
+    if (sv) sv.onclick = async () => {
+      const n = spares().length;
+      const c = await App.choose({ title: '♻ Break down spare gear', html: `<p>Break down ${n} spare piece${n > 1 ? 's' : ''} for about half their materials? Your best spare weapon is always kept.</p>`, buttons: [{ id: 'yes', label: '♻ Break them down' }, { id: 'no', label: 'Keep them', cls: 'alt' }] });
+      if (c === 'yes') { const got = salvageAll(); Sound.sfx('clank'); renderStore(); flash(`♻ Got back ${got || 'a few scraps'}.`); }
+    };
   }
 
   function tapCell(r, c) {

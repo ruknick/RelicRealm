@@ -13,12 +13,12 @@ window.Boss = (() => {
       minion: { name: 'goblin raider', hp: 9, armor: 1, weapon: 1, art: 'goblin' }, maxMinions: 3,
       every: 3, cycle: ['warcry', 'barricade', 'charge'],
       hazard: { kind: 'barricade', art: 'fence', mat: 'wood', tip: 'A goblin barricade. Match beside it to knock it down.' },
-      side: { art: 'chest', give: { gold: 4, scrapiron: 2 }, tip: 'The warband\'s loot. Match beside it to crack it open.' },
+      side: { art: 'chest', give: { gold: 4, iron: 2 }, tip: 'The warband\'s loot. Match beside it to crack it open.' },
       startHazards: 2,
       intro: 'Drums pound in the clearing. Grak, the biggest goblin you have ever seen, raises a stolen Ashford axe.',
       prep: `Grak leads the forest goblins. He <b>bellows a war-cry</b> (more raiders), throws up <b>barricades</b>, and <b>charges</b> you.
         <br>⚔️ His hide is only wood-tough — a good wood-era fight.`,
-      firstReward: { gold: 25, scrapiron: 8, leather: 4, oak: 4 }, reward: { gold: 10, scrapiron: 4, leather: 2 },
+      firstReward: { gold: 25, ironbar: 3, leather: 4, oak: 4 }, reward: { gold: 10, iron: 4, leather: 2 },
       firstItem: 'grakaxe', xp: [80, 35],
     },
     golem: {
@@ -51,7 +51,7 @@ window.Boss = (() => {
       intro: 'A song drifts across the water. In the grotto, the Siren Queen raises her trident — and the crabs come scuttling.',
       prep: `Nerissa commands the crabs and the tide. Her <b>song</b> drains your ⚡, the <b>tide</b> floods tiles, and she lashes out with her trident.
         <br>🌊 Coral spears and sea gear hit her harder · 💧 Water flasks clear flood-water.`,
-      firstReward: { pearl: 8, coral: 8, shell: 6, gold: 30 }, reward: { pearl: 4, coral: 4, shell: 3 },
+      firstReward: { pearl: 8, finefish: 6, gold: 30 }, reward: { pearl: 4, finefish: 3 },
       firstItem: 'sirenpearl', xp: [120, 60],
     },
     kingcrab: {
@@ -67,7 +67,7 @@ window.Boss = (() => {
       intro: 'The reef heaves. A crab the size of a cart rises out of the surf, a crown of barnacles on its shell.',
       prep: `The King Crab rules the shore. It <b>snaps</b> its great claw, calls <b>crabs</b> to its side, <b>hunkers</b> into its shell to heal, and drags the <b>tide</b> over the board.
         <br>🌊 Coral spears and sea gear hit it harder · 💧 Water flasks clear flood-water.`,
-      firstReward: { pearl: 6, coral: 8, shell: 10, gold: 30 }, reward: { pearl: 3, coral: 4, shell: 5 },
+      firstReward: { pearl: 6, finefish: 6, gold: 30 }, reward: { pearl: 3, finefish: 3 },
       firstItem: 'kingclaw', xp: [120, 60],
     },
     goblinking: {
@@ -78,7 +78,7 @@ window.Boss = (() => {
       minion: { name: 'goblin guard', hp: 22, armor: 3, weapon: 3, art: 'gbrute' }, maxMinions: 3,
       every: 3, cycle: ['royalcry', 'barricade', 'charge', 'rally'],
       hazard: { kind: 'barricade', art: 'fence', mat: 'wood', tip: 'A goblin barricade. Match beside it to knock it down.' },
-      side: { art: 'chest', give: { gold: 8, scrapiron: 4 }, tip: 'The king\'s plunder. Match beside it to crack it open.' },
+      side: { art: 'chest', give: { gold: 8, iron: 4 }, tip: 'The king\'s plunder. Match beside it to crack it open.' },
       startHazards: 3,
       intro: 'Deep in the oldest part of the wood, on a throne of stolen Ashford timber, sits the one every goblin answers to.',
       prep: `The Goblin King commands every goblin in the realm. He <b>calls his guard</b>, throws up <b>barricades</b>, <b>charges</b> you, and <b>rallies</b> to heal.
