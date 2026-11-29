@@ -21,7 +21,7 @@ window.Camp = (() => {
   };
 
   // Fortify points keep growing with your level (they used to stop at 16).
-  const budget = L => Math.min(45, 6 + L) + (window.Town && Town.has('walls') ? 4 : 0);
+  const budget = L => Math.min(45, 6 + L) + (window.Town && Town.has('walls') ? 4 : 0) + (window.Town ? Math.floor(Town.families() / 3) : 0);   // every 3 families who come home add a point
   // Your Storehouse keep is rebuilt stronger each era: more HP, and harder material
   // (wood → iron → steel → mythic), so low-tier raiders barely dent it.
   const KEEP_BY_ERA = { 1: { hp: 8, hard: 1, name: 'timber' }, 2: { hp: 10, hard: 2, name: 'iron-bound' }, 3: { hp: 12, hard: 3, name: 'steel-banded' }, 4: { hp: 15, hard: 4, name: 'starsilver-clad' } };
@@ -174,8 +174,17 @@ window.Camp = (() => {
     return Math.round(held / runs * 100);
   }
 
-  // ---------- revenge ----------
+  // ---------- revenge: war parties march on Ashford ----------
   const NAME = { goblin: 'goblin', dwarf: 'dwarf' };
+  const partySize = tier => 4 + 2 * tier + Math.floor(Math.random() * 3);
+  const sizeText = R => (Town.has('watch') || R.story ? `${R.size} ${R.name || `${R.enemy === 'dwarf' ? 'dwarf' : 'goblin'} raiders`}` : 'an unknown number of raiders (a 🔭 Watchtower would count them)');
+  function form(enemy, extra = {}) {
+    const st = App.state, tier = raidTier(enemy);
+    const fast = !extra.story && st.grudge[enemy] >= Data.GRUDGE_FULL * 1.3 && Math.random() < 0.3;
+    st.revenge = { enemy, tier, size: partySize(tier), trips: fast ? 1 : Data.REVENGE_WARN_TRIPS, fast, ...extra };
+    App.save();
+    return st.revenge;
+  }
   // After every trip: grudges grow, war parties form and march. Returns a warning line (or '').
   function tickTrip(kind, info = {}) {
     const st = App.state;
@@ -186,68 +195,101 @@ window.Camp = (() => {
       st.revenge.trips--;
       App.save();
       return st.revenge.trips > 0
-        ? `😠 The ${NAME[st.revenge.enemy]} war party is ${st.revenge.trips} trip${st.revenge.trips > 1 ? 's' : ''} away from your camp!`
-        : `⚔️ The ${NAME[st.revenge.enemy]} war party has reached your camp!`;
+        ? `⚔️ The ${NAME[st.revenge.enemy]} war party is <b>${st.revenge.trips} trip${st.revenge.trips > 1 ? 's' : ''}</b> from Ashford. Fortify, pack food, or tap it on the map to intercept it.`
+        : `⚔️ <b>The ${NAME[st.revenge.enemy]} war party has reached Ashford!</b>`;
     }
     const angry = ['dwarf', 'goblin'].find(e => st.grudge[e] >= Data.GRUDGE_FULL);
     if (angry && st.sinceRevenge >= Data.REVENGE_COOLDOWN) {
-      st.revenge = { enemy: angry, trips: Data.REVENGE_WARN_TRIPS };
-      App.save();
-      return `😠 <b>The ${NAME[angry]}s want revenge!</b> A war party is gathering — it will strike your camp in ${Data.REVENGE_WARN_TRIPS} trips. Fortify!`;
+      const R = form(angry);
+      return `😠 <b>The ${NAME[angry]}s are marching on Ashford!</b> ${R.fast ? 'They\'re moving fast: they\'ll arrive <b>after your next trip</b>!' : `They'll arrive in <b>${R.trips} trips</b>.`} Scouts count ${sizeText(R)}. Fortify Your Camp, or intercept them from the map.`;
     }
     App.save();
     return '';
   }
+  // A story siege (the end of an Act): the war party sets out at once.
+  function queueSiege(o) {
+    const st = App.state;
+    if (st.revenge) return;
+    form(o.enemy, { story: o.story, name: o.name, size: o.size, trips: 2 });
+  }
+  // Catching the vanguard on the road: a smaller war party, one trip later. Once per war party.
+  function intercepted(won) {
+    const R = App.state.revenge;
+    if (!R) return '';
+    if (!won) return '⚔️ The vanguard got past you. The war party marches on.';
+    R.size = Math.max(3, R.size - 3);
+    if (!R.slowed) { R.trips += 1; R.slowed = true; }
+    App.save();
+    return `⚔️ <b>You broke their vanguard!</b> The war party is down to ${R.size} and will arrive a trip later.`;
+  }
+  // The mood on the map: how close each enemy is to marching.
+  function mood(enemy) {
+    const st = App.state, g = st.grudge[enemy] / Data.GRUDGE_FULL;
+    if (st.revenge && st.revenge.enemy === enemy) return { icon: '⚔️', text: 'a war party is marching' };
+    return g >= 0.67 ? { icon: '🔥', text: 'war drums at night' } : g >= 0.34 ? { icon: '🥁', text: 'restless' } : null;
+  }
 
-  // On the map: if a war party has arrived, the attack plays out while you watch.
+  // On the map: a war party has arrived. Defend in person (play the siege) or leave it to the walls (watch).
   async function revengeIfDue() {
     const st = App.state;
     if (!st.revenge || st.revenge.trips > 0) return;
-    const enemy = st.revenge.enemy, tier = raidTier(enemy);
-    const who = `${enemy === 'dwarf' ? 'Dwarf' : 'Goblin'} ${Data.TIER_NAMES[enemy][tier - 1]}`;
+    const R = st.revenge, enemy = R.enemy, tier = R.tier || raidTier(enemy);
+    R.tier = tier; R.size ||= partySize(tier);
+    const who = R.name || `${enemy === 'dwarf' ? 'Dwarf' : 'Goblin'} ${Data.TIER_NAMES[enemy][tier - 1]}`;
     Sound.sfx('drums');
-    await App.choose({
-      title: '⚔️ Your camp is under attack!',
-      html: `<p class="story-text">${who} have come for revenge. They're after your Storehouse. All you can do is watch your defenses hold — or not.</p>`,
-      buttons: [{ id: 'watch', label: '👁️ Watch the attack' }],
+    const c = await App.choose({
+      title: '⚔️ Ashford is under attack!',
+      html: `<p class="story-text">${R.story || `${who} have come for revenge.`} <b>${R.size}</b> of them are at the walls.</p>
+        <p>If they break into the Storehouse, they'll <b>burn a building</b> or <b>carry off a villager</b>. Hold them off and a family comes home to Ashford, trusting your walls.</p>
+        <p class="hint">⚔️ Defend in person: fight on the board, and keep the loot from every raider you beat.<br>👁️ Leave it to the walls: watch your defenses alone. Easier to lose, and smaller rewards.</p>`,
+      buttons: [{ id: 'fight', label: '⚔️ Defend in person' }, { id: 'watch', label: '👁️ Leave it to the walls', cls: 'alt' }],
     });
+    if (c === 'fight') { App.go('gather', { land: 'siege', siege: { enemy, tier, size: R.size, story: !!R.story, name: R.name } }); return; }
     const a = newAttack(enemy, false, tier);
-    const res = await watch(a, who);
-    // Aftermath: lost defenses, plunder.
-    const lost = [];
-    const L = layout();
-    // Smashed defenses: if your camp held, your people rebuild them all. If it fell, half are lost for good.
-    const smashed = a.pieces.filter(p => !p.alive && !p.trap);
-    smashed.forEach((p, i) => {
-      if (!a.done || i % 2 === 1) { lost.push(`${DEF[p.kind].icon} ${DEF[p.kind].name} smashed — rebuilt`); return; }
-      delete L.cells[key(p.r, p.c)];
-      st.inventory[p.kind] = Math.max(0, (st.inventory[p.kind] || 0) - 1);
-      lost.push(`${DEF[p.kind].icon} ${DEF[p.kind].name} destroyed`);
+    await watch(a, who);
+    const smashed = a.pieces.filter(p => !p.alive).map(p => key(p.r, p.c));
+    return siegeOver({ held: !a.done, played: false, enemy, tier, size: R.size, killed: 0, smashed, story: !!R.story });
+  }
+  // What a siege leaves behind, whether you fought it or watched it.
+  async function siegeOver(o) {
+    const st = App.state, L = layout(), lines = [];
+    // Smashed defenses: if Ashford held, your people rebuild them. If it fell, half are lost for good.
+    o.smashed.filter(Boolean).forEach((k, i) => {
+      const kind = L.cells[k];
+      if (!kind) return;
+      if (DEF[kind].trap) { delete L.cells[k]; st.inventory.trap = Math.max(0, (st.inventory.trap || 0) - 1); lines.push('🕳️ A pit trap was sprung'); return; }
+      if (o.held || i % 2 === 1) { lines.push(`${DEF[kind].icon} ${DEF[kind].name} smashed, then rebuilt`); return; }
+      delete L.cells[k];
+      st.inventory[kind] = Math.max(0, (st.inventory[kind] || 0) - 1);
+      lines.push(`${DEF[kind].icon} ${DEF[kind].name} destroyed`);
     });
-    a.pieces.filter(p => !p.alive && p.trap).forEach(p => { delete L.cells[key(p.r, p.c)]; st.inventory.trap = Math.max(0, st.inventory.trap - 1); lost.push('🕳️ Pit trap sprung'); });
-    if (a.done) {
-      const pct = (enemy === 'dwarf' ? 0.12 : 0.1) + 0.03 * (tier - 1), taken = [];
-      Object.keys(Data.RESOURCES).forEach(k => {
-        const n = Math.floor(st.stockpile[k] * pct);
-        if (n > 0) { st.stockpile[k] -= n; taken.push(`${n} ${Data.RESOURCES[k].label}`); }
-      });
-      if (taken.length) lost.push(`🏦 From your Storehouse: ${taken.join(', ')}`);
+    let title, head;
+    if (o.held) {
+      const gold = Math.round((12 + 8 * o.tier) * (o.played ? 1 : 0.5));
+      st.stockpile.gold += gold;
+      lines.unshift(`🪙 ${gold} gold from the war party's packs`);
+      if (o.played) { const sp = App.rollSpoil(o.enemy); lines.unshift(`🎁 ${App.grantSpoil(sp)}`); App.addXP(20 + 10 * o.tier); }
+      lines.unshift(Town.familyReturns());
+      title = '🛡️ Ashford held!';
+      head = o.why === 'all' ? `You beat all ${o.size} raiders. Not one got through.` : o.played ? `You held the walls for ${SIEGE_MOVES_TEXT} moves and they gave up.` : `The walls held, and the raiders gave up.`;
+    } else {
+      lines.unshift(Town.sack(o.enemy));
+      const pct = 0.05, taken = [];
+      ['wood', 'stone', 'iron', 'coal', 'gold'].forEach(k => { const n = Math.floor(st.stockpile[k] * pct); if (n > 0) { st.stockpile[k] -= n; taken.push(`${n} ${Data.RESOURCES[k].label}`); } });
+      if (taken.length) lines.push(`🏦 They also took ${taken.join(', ')}`);
+      title = '💥 They broke into Ashford';
+      head = o.why === 'left' ? 'With you gone from the walls, they smashed their way in.' : 'They smashed their way into the Storehouse.';
     }
-    a.stolen.forEach(x => lost.push(`${x} (from your loot chest)`));
-    st.grudge[enemy] = 0;
+    st.grudge[o.enemy] = 0;
     st.revenge = null;
     st.sinceRevenge = 0;
     App.save();
-    await App.choose({
-      title: a.done ? '💥 They broke into your Storehouse' : '🛡️ Your camp held!',
-      html: `<p>${a.done ? `${who} smashed their way in after ${a.moves} moves and carried off ${Math.round(((enemy === 'dwarf' ? 0.12 : 0.1) + 0.03 * (tier - 1)) * 100)}% of everything you'd banked.`
-        : `${who} hammered at your walls for ${a.moves} moves and gave up. Their grudge is spent — for now.`}</p>
-        ${lost.length ? `<div class="sum-spoils lost"><b>Aftermath</b><br>${lost.join('<br>')}</div>` : '<p>Nothing lost!</p>'}
-        <p class="hint">Stronger walls, gates and traps make them give up sooner.</p>`,
-      buttons: [{ id: 'fortify', label: '🏰 Rebuild & fortify' }, { id: 'home', label: 'Back to the map', cls: 'alt' }],
-    }).then(c => { if (c === 'fortify') App.go('fortify'); });
-    return res;
+    const c = await App.choose({ title, html: `<p>${head}</p><div class="sum-spoils${o.held ? '' : ' lost'}"><b>Aftermath</b><br>${lines.join('<br>')}</div><p class="hint">Stronger walls, towers and traps help, and so does defending in person.</p>`,
+      buttons: [{ id: 'fortify', label: '🏰 Rebuild & fortify' }, { id: 'home', label: 'Back to the map', cls: 'alt' }] });
+    App.go(c === 'fortify' ? 'fortify' : 'home');
+    return o.held;
   }
+  const SIEGE_MOVES_TEXT = 20;
 
   // The live view: your camp, the raiders swarming the open ground, each blow as it lands.
   function watch(a, who) {
@@ -500,5 +542,5 @@ window.Camp = (() => {
     Sound.sfx('nope');
   }
 
-  return { giveStarterKit, DEF, budget, layout, newAttack, step, holdChance, tickTrip, revengeIfDue, miniMap, render, KEEP_HP, keepNow, raidTier };
+  return { queueSiege, intercepted, mood, siegeOver, giveStarterKit, DEF, budget, layout, newAttack, step, holdChance, tickTrip, revengeIfDue, miniMap, render, KEEP_HP, keepNow, raidTier };
 })();

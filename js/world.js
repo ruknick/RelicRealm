@@ -38,6 +38,8 @@ window.World = (() => {
       if (s.land) {
         sub = `Lv ${Data.landLevel(st.lands[s.land].runs)}`;
         if (s.raid && st.marked[s.raid] > 0) marks.push(`<span class="mk raid" title="raid ready">⚔️${st.marked[s.raid] > 1 ? st.marked[s.raid] : ''}</span>`);
+        const md = s.raid && Camp.mood(s.raid);
+        if (md && md.icon !== '⚔️') marks.push(`<span class="mk threat" title="${md.text}">${md.icon}</span>`);
         (s.lairs || []).filter(k => Boss.unlocked(k)).forEach(k => marks.push(`<span class="mk boss" title="boss lair">${Boss.CONFIG[k].icon}</span>`));
       }
       if (qmarks.has(s.id)) marks.push('<span class="mk quest" title="quest">❗</span>');
@@ -48,8 +50,10 @@ window.World = (() => {
       if (s.id === beckon) cls += ' beckon';
       return `<button class="${cls}" data-id="${s.id}" style="left:${s.x}%;top:${s.y}%">
         <span class="sp-seal">${s.art ? Art.piece(s.art) : s.icon}</span><span class="sp-name">${s.name}</span><span class="sp-sub">${sub}${marks.length ? ' ' + marks.join('') : ''}</span></button>`;
-    }).join('');
+    }).join('') + warParty();
     document.querySelectorAll('.spot').forEach(b => { b.onclick = () => travel(b.dataset.id); });
+    const wp = document.getElementById('warparty');
+    if (wp) wp.onclick = intercept;
 
     const at = SPOTS.find(s => s.id === (st.heroAt || 'camp')) || SPOTS.find(x => x.id === 'camp');
     const hero = document.getElementById('hero');
@@ -65,6 +69,28 @@ window.World = (() => {
     document.getElementById('bounty-slot').innerHTML = Bounty.banner();
     const bb = document.getElementById('bounty-banner');
     if (bb) bb.onclick = () => Bounty.open();
+  }
+
+  // A war party on the road: it creeps toward Ashford with every trip you take.
+  function warParty() {
+    const R = App.state.revenge;
+    if (!R || R.trips <= 0) return '';
+    const from = SPOTS.find(s => s.id === (R.enemy === 'dwarf' ? 'mine' : 'forest')), to = SPOTS.find(s => s.id === 'camp');
+    const f = R.trips >= 3 ? 0.2 : R.trips === 2 ? 0.4 : 0.72;
+    return `<button class="warparty" id="warparty" style="left:${from.x + (to.x - from.x) * f}%;top:${from.y + (to.y - from.y) * f}%">⚔️<small>${R.trips} trip${R.trips > 1 ? 's' : ''}</small></button>`;
+  }
+  async function intercept() {
+    const R = App.state.revenge, land = R.enemy === 'dwarf' ? 'mine' : 'forest';
+    const size = Town.has('watch') || R.story ? `<b>${R.size}</b> raiders` : 'an unknown number of raiders (build the 🔭 Watchtower to count them)';
+    const c = await App.choose({
+      title: `⚔️ ${R.name || `A ${R.enemy} war party`}`,
+      html: `<p>${size} are marching on Ashford. They arrive in <b>${R.trips} trip${R.trips > 1 ? 's' : ''}</b>.</p>
+        <p>Get ready: build walls and towers at 🏰 Your Camp, pack food, repair your armor.</p>
+        ${R.slowed ? '<p class="hint">You already broke their vanguard once. The rest won\'t be caught on the road again.</p>' : `<p>Or catch their <b>vanguard</b> on the road in the ${LAND_NAME[land]}: beat 3 of them and the war party shrinks by 3 and arrives a trip later.</p>`}`,
+      buttons: [...(R.slowed ? [] : [{ id: 'go', label: '⚔️ Intercept them', cls: 'danger' }]), { id: 'camp', label: '🏰 Fortify' }, { id: 'back', label: 'Back', cls: 'alt' }],
+    });
+    if (c === 'go') { App.state.heroAt = land; App.save(); App.go('gather', { land, intercept: true }); }
+    else if (c === 'camp') App.go('fortify');
   }
 
   function renderLevel() {

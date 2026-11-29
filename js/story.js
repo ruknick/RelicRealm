@@ -79,6 +79,7 @@ window.Story = (() => {
       intro: ["Bram the smith hasn't said much since the fire. Today he finds you at the Workshop.", "\"Hear the drums in the wood every night? That's Grak, their warchief. He led them into Ashford.\"", "\"He's big, he's loud, and he swings an axe better than any goblin could make. Take him down and the raids will slow.\""],
       goals: [{ text: 'Defeat Grak in the Warchief\'s Clearing (Forest Lv 6)', spot: 'forest', done: () => beat('warchief') }],
       reward: { label: '6 Oak + 50 XP', give: () => { st().stockpile.oak += 6; App.addXP(50); } },
+      siege: { enemy: 'goblin', size: 6, name: 'Grak\'s warband', story: 'Grak\'s warband wants revenge for their warchief. They\'ve painted their faces with ash from Ashford.' },
       outro: ["Grak falls. His axe is beautiful work, far too good for a goblin, with dwarf runes down the blade.", "Bram turns it in the firelight. \"Made in the Iron Hills. The dwarves don't trade with goblins. Never have.\"", "\"So somebody bought it from the dwarves and handed it to Grak. <b>Same somebody as the coin, I'd wager. Same M.</b>\""] },
     { id: 'ore', title: 'Chapter 5 · Fire and Ore', teller: 'bram',
       intro: ["\"If we're going up against whoever this is, wood won't do,\" says Bram. \"I need iron.\"", "\"The Iron Hills are full of ore, and full of dwarves who don't like visitors. Bring me ore and coal, and build a smelter so we can make bars.\""],
@@ -158,12 +159,14 @@ window.Story = (() => {
         { text: 'Defeat the Dwarf King (Iron Hills Lv 35)', spot: 'mine', done: () => beat('dwarfking') },
       ],
       reward: { label: '2 Gold bars + 200 XP', give: () => { st().stockpile.goldbar += 2; App.addXP(200); } },
+      siege: { enemy: 'dwarf', size: 12, name: 'The Dwarf King\'s loyalists', story: 'The Dwarf King\'s loyalists refuse to believe he was bought. They march on Ashford to silence the one who shamed him.' },
       panel: 'kings',
       outro: ["Each king kept the steward's letters, as proof in case he ever turned on them. Two letters, one silver seal, one signature: <b>Morvane.</b>", "The last letter says where he went: \"beyond the map, with the regalia, where no king will follow.\"", "But first, the Crown. While it lies broken, the dragon Emberwyrm is free to burn."] },
     { id: 'crown', title: 'Chapter 15 · The Old King\'s Crown', teller: 'maren',
       intro: ["\"Five shards, three bars of gold, and Bram's best work,\" says Maren. \"Let's make the Crown whole.\"", "\"With the Crown, we can bind the dragon again, or set it free. I've not decided which is kinder.\""],
       goals: [{ text: 'Forge the 👑 Old King\'s Crown (5 shards + 3 gold bars)', spot: 'craft', done: () => st().inventory.crown > 0 }],
       reward: { label: '3 Elderwood + 200 XP', give: () => { st().stockpile.elderwood += 3; App.addXP(200); } },
+      siege: { enemy: 'dwarf', size: 14, name: 'Morvane\'s hired swords', story: 'Word of the re-forged Crown has reached Morvane. His hired swords come to take it, and to burn Ashford a second time.' },
       panel: 'crown',
       outro: ["The Crown glows in Bram's hands, but one socket stays empty.", "\"The binding stone,\" Maren says. \"Morvane took it. Whoever holds it holds the dragon's chain. <b>That's why Emberwyrm burned the King's hall: Morvane told it to.</b>\""] },
     { id: 'star', title: 'Chapter 16 · Starsilver', teller: 'bram',
@@ -423,9 +426,11 @@ window.Story = (() => {
         const ch = CHAPTERS[s.chapter];
         s.chapter++;
         ch.reward?.give();
+        if (ch.siege) Camp.queueSiege(ch.siege);
         App.save();
         Sound.sfx('victory');
-        await Lore.say({ who: ch.teller, title: `✓ ${ch.title}`, lines: [...ch.outro, ...(ch.reward ? [`<span class="reward">Reward: <b>${ch.reward.label}</b></span>`] : [])] });
+        await Lore.say({ who: ch.teller, title: `✓ ${ch.title}`, lines: [...ch.outro, ...(ch.reward ? [`<span class="reward">Reward: <b>${ch.reward.label}</b></span>`] : []),
+          ...(ch.siege ? [`<span class="q-next">⚔️ <b>${ch.siege.name} ${ch.siege.name.endsWith('s') ? 'are' : 'is'} marching on Ashford!</b> They arrive in 2 trips. Fortify Your Camp.</span>`] : [])] });
         if (ch.panel) await Lore.panel(ch.panel);
         // Each finished chapter turns up the next page of the Old King's diary, in order (two if you're behind).
         for (let i = 0; i < 2 && Lore.nextPage() && (i === 0 || Lore.nextPage() <= s.chapter); i++) Lore.findPage();

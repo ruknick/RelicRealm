@@ -132,8 +132,11 @@ window.Gather = (() => {
   function hudGoals() {
     const el = document.getElementById('g-goals');
     if (!el || !run) return;
+    if (run.siege) { siegeHud(); return; }
     el.innerHTML = '🎯 ' + run.goals.map(x => `<span class="gl${x.have >= x.need ? ' done' : ''}">${x.text(x.need)} <b>${x.have}/${x.need}</b></span>`).join('')
       + `<span class="gl-stars">${'★'.repeat(starsNow())}${'☆'.repeat(3 - starsNow())}</span>`
+      + (run.intercept ? `<span class="gl quest${run.vanKills >= run.vanNeed ? ' done' : ''}">⚔️ Beat the war party's vanguard <b>${Math.min(run.vanKills, run.vanNeed)}/${run.vanNeed}</b></span>` : '')
+      + (run.rescue ? `<span class="gl quest${run.rescue.done ? ' done' : ''}">🧑‍🌾 Free ${run.rescue.name}${run.rescue.done ? ' ✓' : run.rescue.failed ? ' — next time' : ` <b>${Math.max(0, run.rescue.moves - run.movesMade)} moves left</b>`}</span>` : '')
       + (run.quest ? `<span class="gl quest${run.quest.done ? ' done' : ''}">📜 ${run.quest.step.text.replace(/ \([^)]*\)$/, '')}${questCount()}</span>` : '');
   }
   // ---------- quest steps on this board ----------
@@ -249,6 +252,109 @@ window.Gather = (() => {
     finds: 'farm',
     hint: 'Wheat bakes bread; apples and chickens feed you. Chop hay bales with a wood-axe, dig molehills with a pick. Eggs hide in the hay.',
   };
+
+  // Defending Ashford in person: your camp's defenses and Storehouse on the board, raiders marching up from below.
+  LANDS.siege = {
+    name: 'Ashford', icon: '🏘️', music: 'forest', siege: true,
+    weights: { wood: 22, stone: 22, hide: 14, berries: 14, leaves: 28 },
+    gives: { wood: 'wood', stone: 'stone', gold: 'gold' },
+    bag: ['wood', 'stone', 'gold'],
+    obstacles: () => [], grow: () => null, growMsg: {}, event: null, discover: null,
+    monster: { name: 'raider', art: 'goblin', icon: '⚔️' }, finds: 'forest',
+    hint: 'Swing at raiders before they reach your walls. Match beside a damaged wall or the Storehouse to repair it. Towers shoot on their own.',
+  };
+  const SIEGE_MOVES = 20;
+  const DEF_ART = { fence: 'fence', palisade: 'palisade', wall: 'swall', tower: 'tower', gate: 'gate', trap: 'trap', runestone: 'rocks', bulwark: 'swall' };
+  const pieceAt = (r, c) => board.pieces.find(p => p.r === r && c >= p.c && c < p.c + (p.w || 1));
+  function siegeSetup(o) {
+    const S = run.siege = { ...o, killed: 0, spawned: 0, smashed: [], sinceSpawn: 0 };
+    const plan = Data.monsterPlan(4 + 8 * (o.tier - 1));
+    S.hp = Math.round(plan.hp * (o.enemy === 'dwarf' ? 1.4 : 1.2)); S.armor = o.tier; S.weapon = o.tier;
+    S.art = o.enemy === 'dwarf' ? 'guard' : o.tier >= 3 ? 'gbrute' : 'goblin';
+    S.name = o.enemy === 'dwarf' ? 'dwarf raider' : 'goblin raider';
+    S.dmg = 1 + (o.tier >= 3 ? 1 : 0);
+    // The Storehouse keep across the top, then every defense from Your Camp (camp rows 0-3 → board rows 0-3).
+    const K = Camp.keepNow();
+    S.keep = board.addPiece({ kind: 'keep', label: '', mat: 'creature', hp: K.hp, art: 'pkeep', ward: true }, 0, 2, 3);
+    Object.entries(Camp.layout().cells).forEach(([k, kind]) => {
+      const [r, c] = k.split(',').map(Number), d = Camp.DEF[kind];
+      if (!d || r > 3 || pieceAt(r, c)) return;
+      board.addPiece({ kind: 'def', defKind: kind, label: kind === 'bulwark' ? '🛡️' : kind === 'runestone' ? '🪨' : '', mat: 'creature', hp: d.hp, art: DEF_ART[kind], ward: true, tower: !!d.tower, trap: !!d.trap, key: k }, r, c, 1);
+    });
+    for (let i = 0; i < 2; i++) siegeSpawn(false);
+  }
+  function siegeSpawn(appear = true) {
+    const S = run.siege;
+    if (S.spawned >= S.size) return null;
+    const spots = board.tileCells(r => r === SIZE - 1);
+    if (!spots.length) return null;
+    const [r, c] = pick(spots);
+    S.spawned++;
+    return board.addPiece({ ...P.monster, hp: S.hp, armor: S.armor, weapon: S.weapon, art: S.art, name: S.name, label: '', raider: true }, r, c, 1, appear);
+  }
+  const raidersLeft = () => run.siege.size - run.siege.killed;
+  function siegeKill(p, cell) {
+    const S = run.siege;
+    S.killed++;
+    addToBackpack('gold', 1 + Math.floor(Math.random() * 2), cell);
+    board.gainEnergy(2); board.float(cell, '+2 ⚡', 'gain');
+    xp(Data.XP.monster);
+    if (raidersLeft() > 0) board.toast(`⚔️ Raider down! ${raidersLeft()} left.`, 'win', 1200);
+  }
+  async function siegeAct() {
+    const S = run.siege, raiders = () => board.piecesOf('monster').filter(m => !m.gone);
+    // Towers fire at the nearest raider within 3 steps.
+    for (const t of board.pieces.filter(x => x.tower && !x.gone)) {
+      const near = raiders().map(m => [m, Math.abs(m.r - t.r) + Math.abs(m.c - t.c)]).filter(([, d]) => d <= 3).sort((a, b) => a[1] - b[1])[0];
+      if (!near) continue;
+      board.float([near[0].r, near[0].c], '🏹 −1', 'loss');
+      const cell = [near[0].r, near[0].c];
+      if (board.hurt(near[0], 1)) siegeKill(near[0], cell);
+      await board.wait(120);
+    }
+    // Raiders march up; anything in their way gets hit.
+    for (const m of raiders().sort((a, b) => a.r - b.r)) {
+      if (m.gone) continue;
+      const tryCells = [[m.r - 1, m.c], [m.r, m.c + (m.c < 3 ? 1 : -1)], [m.r, m.c + (m.c < 3 ? -1 : 1)]];
+      let acted = false;
+      for (const [r, c] of tryCells) {
+        if (r < 0 || c < 0 || c >= SIZE) continue;
+        const t = board.grid[r][c];
+        if (board.isTile(t)) { if (r === m.r - 1 || !pieceAt(m.r - 1, m.c)?.ward) { board.movePiece(m, r, c); acted = true; break; } continue; }
+        const x = pieceAt(r, c);
+        if (!x || !x.ward) continue;   // another raider: try to step round it
+        if (x.trap) { board.removePiece(x, 'broken'); S.smashed.push(x.key); board.float([m.r, m.c], '🕳️ trap!', 'gain'); if (board.hurt(m, 4)) siegeKill(m, [m.r, m.c]); acted = true; break; }
+        if (Math.random() < 0.75) {
+          x.hp -= S.dmg; board.float([r, c], `💥 −${S.dmg}`, 'loss');
+          if (x.hp <= 0) {
+            if (x === S.keep) { x.hp = 0; board.render(); return 'fell'; }
+            board.removePiece(x, 'broken'); S.smashed.push(x.key);
+            board.toast(`💥 They smashed a ${Camp.DEF[x.defKind].name.toLowerCase()}!`, 'alert', 1400);
+          }
+          Sound.sfx('slash');
+        }
+        acted = true; break;
+      }
+      if (!acted) continue;
+    }
+    if (++S.sinceSpawn >= 2) { S.sinceSpawn = 0; siegeSpawn(); if (Math.random() < 0.4) siegeSpawn(); }
+    board.renderPieces();
+    return null;
+  }
+  function siegeHud() {
+    const S = run.siege, el = document.getElementById('g-goals');
+    el.innerHTML = `🏰 <span class="gl">Storehouse <b>${Math.max(0, S.keep.hp)}/${S.keep.maxHp}</b></span><span class="gl">⚔️ Raiders left <b>${raidersLeft()}/${S.size}</b></span><span class="gl">Hold for <b>${run.moves}</b> more moves</span>`;
+    document.getElementById('g-finds').textContent = S.story ? '📜 A story siege' : `${S.enemy === 'dwarf' ? '⚒️ Dwarves' : '🔥 Goblins'} at the walls`;
+  }
+  function finishSiege(held, why) {
+    if (run.ended) return;
+    run.ended = true;
+    board.stop();
+    land.bag.forEach(t => { App.state.stockpile[t] += run.backpack[t]; });
+    App.save();
+    const S = run.siege;
+    Camp.siegeOver({ held, played: true, enemy: S.enemy, tier: S.tier, size: S.size, killed: S.killed, smashed: S.smashed, why, banked: run.backpack, xp: run.xp, story: S.story });
+  }
 
   const TOOL_BONUS = { wood: 'hatchet', hide: 'knife' };
 
@@ -648,6 +754,10 @@ window.Gather = (() => {
       }
     },
     onPieceHit(p, n, src, w) {
+      if (p.ward) {   // your own walls & Storehouse: matching beside them repairs them
+        if (src === 'match' && p.hp < p.maxHp && !p.trap) { p.hp = Math.min(p.maxHp, p.hp + 1); board.float([p.r, p.c + Math.floor((p.w || 1) / 2)], '🔨 +1', 'gain'); board.renderPieces(); if (land.siege) siegeHud(); }
+        return;
+      }
       const dmg = src === 'match' ? n * Data.matchDamage(p) : n;
       if (dmg <= 0) {
         const tip = p.toolOnly === 'axe' ? '🪓 Matches can\'t clear that — wield a wood-axe (🛠️ slot) and tap it.'
@@ -665,10 +775,13 @@ window.Gather = (() => {
         if (p.ore && p.ore !== 'iron') discoverMaterial(p.ore, cell);
       }
       if (!board.hurt(p, dmg)) return;
+      if (land.siege) { if (p.kind === 'monster') siegeKill(p, cell); siegeHud(); return; }
+      if (p.vanguard) { run.vanKills = (run.vanKills || 0) + 1; board.toast(`⚔️ Vanguard raider down (${run.vanKills}/${run.vanNeed})!`, 'win', 1600); hudGoals(); }
       if (BREAK[land.key].includes(p.kind)) goalProgress('break');
       if (p.kind === 'monster') { goalProgress('slay'); if (land.key === 'forest') Story.countUp('goblins'); }
       if (p.questFoe && !board.piecesOf('monster').some(m => m.questFoe && m !== p && !m.gone)) questDone(cell);
-      if (p.kind === 'captive') { board.toast(`🧒 ${p.name} is free!`, 'win', 2000); questDone(cell); }
+      if (p.kind === 'captive' && p.villager) { run.rescue.done = true; Town.rescued(); run.finds.push(`🧑‍🌾 You freed ${p.name}!`); board.celebrate(cell, { icon: '🏘️', title: `${p.name} is free!`, sub: 'They\'re heading home to Ashford.', rare: true }); Sound.sfx('victory'); }
+      else if (p.kind === 'captive') { board.toast(`🧒 ${p.name} is free!`, 'win', 2000); questDone(cell); }
       if (p.kind === BLOCKERS[land.key].kind) {
         if (run.quest && run.quest.step.type === 'clear' && !run.quest.done && ++run.qCount >= run.quest.step.n) questDone(cell);
         goalProgress('blocker');
@@ -777,6 +890,17 @@ window.Gather = (() => {
     },
     onArm: () => hud(),
     async afterAction(wasMove) {
+      if (land.siege) {
+        if (wasMove) {
+          const r = await siegeAct();
+          if (r === 'fell') { await board.wait(600); finishSiege(false); return; }
+        }
+        siegeHud(); hud();
+        if (raidersLeft() <= 0) { await board.wait(500); finishSiege(true, 'all'); return; }
+        if (run.moves <= 0) { await board.wait(500); finishSiege(true, 'gaveup'); return; }
+        await board.ensurePlayable();
+        return;
+      }
       if (run.followed && !run.discovered) {
         run.discovered = true;
         await discover();
@@ -786,6 +910,11 @@ window.Gather = (() => {
         await moveEvent();
         await monstersAct();
         if (run.ended) return;
+        if (run.rescue && !run.rescue.done && !run.rescue.failed && run.movesMade >= run.rescue.moves) {
+          board.piecesOf('captive').filter(x => x.villager).forEach(x => board.removePiece(x, 'fog-out'));
+          run.rescue.failed = true;
+          board.toast(`😢 They dragged ${run.rescue.name} deeper into the ${land.name}. Try again next trip.`, 'alert', 3200);
+        }
         const Q = run.quest;
         if (Q && !Q.done && Q.step.type === 'survive' && run.movesMade >= Q.step.moves && App.state.hp > 0) questDone();
         if (Q && !Q.done && Q.step.type === 'rescue' && run.movesMade >= Q.step.moves) {
@@ -913,7 +1042,8 @@ window.Gather = (() => {
     land.bag.forEach(t => { App.state.stockpile[t] += run.backpack[t]; });
     App.save();
     if (reason === 'raid') { App.prepareRaid(land.discover.enemy, { fromField: true }); return; }
-    const survivors = board.piecesOf('monster').length;
+    const survivors = board.piecesOf('monster').filter(m => !m.vanguard).length;
+    const interceptNote = run.intercept ? Camp.intercepted(run.vanKills >= run.vanNeed) : '';
     const warn = App.tripDone(land.key, { survivors, monster: land.monster });
     App.bountyEvent(`trip:${land.key}`);
     const rows = land.bag.map(t => `<tr><td>${label(t)}</td><td class="${run.backpack[t] ? 'pos' : ''}">+${run.backpack[t]}</td></tr>`).join('');
@@ -926,6 +1056,8 @@ window.Gather = (() => {
     if (survivors && (land.key === 'forest' || land.key === 'mine')) notes.push(`${land.monster.icon} ${survivors} ${land.monster.name}${survivors > 1 ? 's' : ''} got away — they'll report back to their kin.`);
     if (run.quest) notes.unshift(run.quest.partial ? `📜 <b>${run.quest.q.title}</b>: ${run.quest.step.item} found (${run.quest.partial}) — more are out there.` : run.quest.done ? `📜 <b>${run.quest.q.title}</b>: step done! ${Lore.CAST[run.quest.q.who].name} will want to hear about it.` : `📜 <b>${run.quest.q.title}</b>: not done yet — ${run.quest.step.text}.`);
     else if (run.questFailed) notes.unshift('📜 The quest step slipped away this time — try again on your next trip.');
+    if (interceptNote) notes.unshift(interceptNote);
+    if (run.rescue && run.rescue.done) notes.unshift(`🏘️ <b>${run.rescue.name}</b> is safe and on the way home to Ashford.`);
     if (run.lost) notes.unshift(`💀 <b>You collapsed</b> and dropped ${run.lost} things on the way home.`);
     notes.push(`❤️ ${App.state.hp}/${App.maxHp} after resting at camp.`);
     if (warn) notes.unshift(warn);
@@ -963,18 +1095,51 @@ window.Gather = (() => {
     }).then(c => (c === 'again' && App.state.hp > 0 ? App.go('gather', { land: land.key }) : App.go('home')));
   }
 
+  function startSiege(o) {
+    land = LANDS.siege;
+    document.getElementById('screen-gather').dataset.land = 'forest';
+    document.getElementById('g-title').textContent = '🏘️ Defend Ashford';
+    buildBackpack();
+    board.reset();
+    run = {
+      lv: { buried: 0, growEvery: 0, startObstacles: 0 }, landLv: 5 * o.tier, cap: Data.backpackSize(App.level), xp: 0, sinceGrow: 0,
+      moves: SIEGE_MOVES, movesMade: 0, backpack: Object.fromEntries(land.bag.map(t => [t, 0])), overflow: 0, fullWarned: false,
+      finds: [], told: {}, ended: false, goals: [], mon: Data.monsterPlan(5 * o.tier), sinceMon: 0, slain: 0, extra: {},
+    };
+    board.fillEmpty();
+    siegeSetup(o);
+    board.setFrame('forest');
+    Art.setScene('forest');
+    board.renderWeapons(document.getElementById('gather-weapons'));
+    board.render();
+    board.scheduleHint();
+    hud(); hudLevel(); siegeHud();
+    curTip = null; tipQ = [];
+    document.getElementById('coach').classList.add('hidden');
+    const who = o.name || `${o.enemy === 'dwarf' ? 'Dwarf' : 'Goblin'} ${Data.TIER_NAMES[o.enemy][o.tier - 1]}`;
+    Hero.setOut({ scene: o.enemy === 'dwarf' ? 'mine' : 'forest', title: `${App.state.profile ? App.state.profile.name : 'You'} defends Ashford`, goals: [`Hold the Storehouse for ${SIEGE_MOVES} moves`, `${o.size} ${who} are coming`, 'Match beside walls to repair them'] })
+      .then(() => board.toast('⚔️ Swing at raiders before they reach your walls! Match beside damaged walls to repair them.', 'alert', 3400));
+    Sound.music('forest');
+  }
+
   // ---------- public ----------
   function init() {
     Object.entries(LANDS).forEach(([k, l]) => { l.key = k; });
     board = new Board({ rows: SIZE, cols: SIZE, wrap: document.getElementById('gather-wrap'), randType, hooks });
     document.getElementById('g-exit').onclick = () => {
       if (!run || run.ended || board.busy) return;
+      if (land.siege) {
+        App.choose({ title: 'Leave the walls?', html: '<p>If you leave now, the raiders will break into the Storehouse.</p>', buttons: [{ id: 'stay', label: '⚔️ Keep fighting' }, { id: 'go', label: 'Leave', cls: 'danger' }] })
+          .then(c => { if (c === 'go') finishSiege(false, 'left'); });
+        return;
+      }
       finish('home');
     };
   }
 
-  function start({ land: key = 'forest' } = {}) {
+  function start({ land: key = 'forest', siege = null, intercept = false } = {}) {
     land = LANDS[key];
+    if (land.siege) return startSiege(siege);
     document.getElementById('screen-gather').dataset.land = key;
     document.getElementById('g-title').textContent = `${land.icon} ${land.name}`;
     buildBackpack();
@@ -1020,6 +1185,24 @@ window.Gather = (() => {
     }
     run.quest = Quests.boardStep(key);
     if (run.quest) questSetup();
+    // Catching a war party's vanguard on the road: beat 3 of them to shrink and slow the attack on Ashford.
+    const R = App.state.revenge;
+    if (intercept && R && key === (R.enemy === 'dwarf' ? 'mine' : 'forest')) {
+      run.intercept = true; run.vanNeed = 3; run.vanKills = 0;
+      for (let i = 0; i < 3; i++) { const p = spawnMonster(false); if (p) { p.vanguard = true; p.hp = p.maxHp = Math.round(p.hp * 1.2); } }
+      run.interceptMsg = '⚔️ The war party\'s vanguard is here! Beat 3 of them to slow the attack on Ashford.';
+    }
+    // A villager carried off in a siege: they're held here until you free them.
+    const cap = (App.state.town || {}).captive;
+    if (cap && !run.quest && key === (cap.enemy === 'dwarf' ? 'mine' : 'forest')) {
+      const mid = board.tileCells(r => r >= 2 && r <= 5).filter(([, c]) => c >= 1 && c <= 5);
+      if (mid.length) {
+        const [r, c] = pick(mid);
+        board.addPiece({ kind: 'captive', label: '', mat: 'other', hp: 3, art: 'prisoner', name: cap.name, villager: true }, r, c, 1);
+        run.rescue = { name: cap.name, moves: 15 };
+        run.interceptMsg = `🧑‍🌾 ${cap.name} is held captive here! Match beside the cage 3 times within 15 moves to free them.`;
+      }
+    }
     if (key === 'forest' && Quests.perk('scout')) { const k = [...board.buried.keys()].find(x => board.buried.get(x) !== 'quest'); if (k) board.shown.add(k); }
     if (key === 'ocean' && Quests.perk('knot')) board.energy += 1;
     board.setFrame(key);
@@ -1033,7 +1216,7 @@ window.Gather = (() => {
     hudLevel();
     hudGoals();
     curTip = null; tipQ = [];
-    Hero.setOut({ scene: key, title: `${App.state.profile ? App.state.profile.name : 'You'} sets out for the ${land.name}`, goals: [...run.goals.map(g => g.text(g.need)), ...(run.quest ? [`📜 ${run.quest.step.text}`] : [])] }).then(() => { if (run.quest && run.quest.msg) board.toast(run.quest.msg, 'win', 3400); tip('swap'); });
+    Hero.setOut({ scene: key, title: `${App.state.profile ? App.state.profile.name : 'You'} sets out for the ${land.name}`, goals: [...run.goals.map(g => g.text(g.need)), ...(run.quest ? [`📜 ${run.quest.step.text}`] : [])] }).then(() => { const m = run.interceptMsg || (run.quest && run.quest.msg); if (m) board.toast(m, 'win', 3400); tip('swap'); });
     if (!App.pouchTotal()) { const r0 = run; setTimeout(() => { if (run === r0 && !run.ended) board.toast('🍖 You packed no food — you can\'t heal on this trip. Pack some at Your Camp\'s Storehouse.', 'alert', 3200); }, 2700); }
     Sound.music(land.music);
     if (App.state.debug.discoverNow && land.discover) {

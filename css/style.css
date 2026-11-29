@@ -1720,3 +1720,9 @@ body.modal-open { overflow: hidden; }
 .mkt .gem { position: relative; inset: auto; width: 30px; height: 30px; } .mkt .gem svg { width: 100%; height: 100%; } .mkt small { color: var(--ink-soft); font-size: .66rem; }
 .act-h { margin-top: 14px; color: #ffe08a; } .act-h small { display: block; text-transform: none; letter-spacing: 0; font-style: italic; color: #e8d6b0; margin-top: 2px; }
 .goals.clues li { text-decoration: none; margin-bottom: 4px; color: var(--ink); }
+.town-b.burnt .tb-icon { filter: grayscale(.8) brightness(.7); } .tb-burnt { color: #8e2a1a !important; font-weight: 700; }
+.sp-sub .mk.threat { background: #5a1a0e; }
+.warparty { position: absolute; transform: translate(-50%, -50%); z-index: 6; display: flex; flex-direction: column; align-items: center; padding: 3px 7px; border-radius: 12px;
+  border: 2px solid #3a0a06; background: radial-gradient(circle at 40% 35%, #e0573a, #8e2a1a); color: #fff; font: inherit; font-size: 1.05rem; line-height: 1.1; box-shadow: 0 3px 8px rgba(0,0,0,.5); animation: wpmarch 1.2s ease-in-out infinite; }
+.warparty small { font-size: .62rem; font-weight: 700; }
+@keyframes wpmarch { 50% { transform: translate(-50%, -50%) translateY(-3px) rotate(-3deg); } }
