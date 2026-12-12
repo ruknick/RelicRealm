@@ -700,6 +700,8 @@ window.App = (() => {
     if (screen === 'craft') { Craft.render(opts || {}); Sound.music('home'); Art.setScene('craft'); }
     if (screen === 'fortify') { Camp.render(); Sound.music('home'); Art.setScene('craft'); }
     if (screen === 'gather') Gather.start(opts);
+    if (screen === 'landmap') { LandMap.open(opts); Sound.music('home'); Art.setScene('home'); document.body.classList.add('in-landmap'); return; }
+    document.body.classList.remove('in-landmap');
     if (screen === 'battle') Battle.start(opts);
     if (screen === 'boss') Boss.start(opts);
     window.scrollTo(0, 0);
@@ -739,6 +741,7 @@ window.App = (() => {
     starterKit();
     on('btn-journal', () => go('journal'));
     on('journal-back', () => go('home'));
+    on('lm-back', () => go('home'));
     on('fair-back', () => go('home'));
     Story.title();
     Cloud.connect().then(json => {

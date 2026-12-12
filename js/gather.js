@@ -1092,7 +1092,7 @@ window.Gather = (() => {
              ${run.finds.length ? `<div class="sum-spoils"><b>Finds</b><br>${run.finds.join('<br>')}</div>` : ''}
              ${notes.length ? `<p class="sum-notes">${notes.join('<br>')}</p>` : ''}`,
       buttons: [{ id: 'again', label: `${land.icon} Gather again` }, { id: 'home', label: 'Home', cls: 'alt' }],
-    }).then(c => (c === 'again' && App.state.hp > 0 ? App.go('gather', { land: land.key }) : App.go('home')));
+    }).then(c => (c === 'again' && App.state.hp > 0 ? App.go('gather', { land: land.key }) : LandMap.has(land.key) && !run.intercept ? App.go('landmap', { land: land.key }) : App.go('home')));
   }
 
   function startSiege(o) {

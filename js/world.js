@@ -140,7 +140,8 @@ window.World = (() => {
       await Story.visit(s.id);
       await Quests.visit(s.id);
       travelling = false;
-      if (s.land) landMenu(s);
+      if (s.land && LandMap.has(s.land)) App.go('landmap', { land: s.land });
+      else if (s.land) landMenu(s);
       else if (s.boss) Boss.prepare(s.boss);
       else if (s.screen) App.go(s.screen, s.opts);
     }, 750);

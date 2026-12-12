@@ -271,5 +271,5 @@ window.Lore = (() => {
       + (known.length < order.length ? `<p class="hint">${order.length - known.length} more to meet…</p>` : '');
   }
 
-  return { ART, CAST, say, panel, meet, landProgress, playQueued, nextPage, findPage, PAGES, bossBefore, bossAfter, remark, talesHtml, pagesHtml, peopleHtml, LAND_TALES };
+  return { taleBeat, ART, CAST, say, panel, meet, landProgress, playQueued, nextPage, findPage, PAGES, bossBefore, bossAfter, remark, talesHtml, pagesHtml, peopleHtml, LAND_TALES };
 })();
