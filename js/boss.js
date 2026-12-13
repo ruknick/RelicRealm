@@ -57,7 +57,7 @@ window.Boss = (() => {
     cyclops: {
       name: 'Bor the Cyclops', short: 'Bor', place: 'The Cyclops\'s Fold', icon: '👁️', foodCost: 5, sea: true,
       unlock: { land: 'isle', lv: 10 }, frame: 'ocean', scene: 'ocean', music: 'mine',
-      types: ['wood', 'stone', 'berries', 'sand', 'leaves'], loot: { wood: 'wood', stone: 'stone', berries: 'food' },
+      types: ['bamboo', 'obsidian', 'coconut', 'blacksand', 'frond'], loot: { bamboo: 'wood', obsidian: 'stone', coconut: 'food' },
       boss: { hp: 230, armor: 3, weapon: 3, art: 'cyclops', h: 2, scale: 1.5 },
       minion: { name: 'giant ram', hp: 16, armor: 2, weapon: 2, art: 'sheep' }, maxMinions: 3,
       every: 3, cycle: ['boulder', 'stampede', 'glare', 'boulder', 'slam'],

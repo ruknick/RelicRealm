@@ -1773,3 +1773,8 @@ body.modal-open { overflow: hidden; }
 .lm-map { background: #a9c97a; }
 .ship-big { width: 96px; height: 96px; margin: 0 auto 4px; } .ship-big svg { width: 100%; height: 100%; }
 .lm-mark.yard small { background: #1d4e74; } .lm-mark.yard.done small { background: #3d5a14; }
+.g-coconut   { --g1: #f2d9a8; --g2: #c99a5a; }
+.g-bamboo    { --g1: #d8f0a0; --g2: #8ab84a; }
+.g-obsidian  { --g1: #8a7ab0; --g2: #3a3050; }
+.g-frond     { --g1: #b9e88a; --g2: #5a9a38; }
+.g-blacksand { --g1: #8a8698; --g2: #4a4652; }

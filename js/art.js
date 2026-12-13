@@ -1130,6 +1130,21 @@ window.Art = (() => {
     <ellipse cx="96" cy="34" rx="12" ry="10" fill="#fbf6e6" stroke="#1e2a14" stroke-width="2"/><circle cx="96" cy="35" r="5.5" fill="#c8551e"/><circle cx="96" cy="35" r="2.6" fill="#111"/><circle cx="94" cy="33" r="1.2" fill="#fff"/>
     <path d="M82 22q14-8 28 0" stroke="#1e2a14" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M84 52q12 6 24 0" stroke="#1e2a14" stroke-width="2.2" fill="none" stroke-linecap="round"/>
     <path d="M90 52l2 4 2-4M100 52l2 4 2-4" fill="#fbf6e6" stroke="#1e2a14" stroke-width=".8"/><path d="M70 22q-4-12 6-14M122 22q4-12-6-14" stroke="#5a4a2a" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  // Cyclops Isle's own tiles.
+  TILES.coconut = `<ellipse cx="32" cy="55" rx="18" ry="3" fill="#000" opacity=".3"/><circle cx="30" cy="34" r="17" fill="#7a4a24" stroke="#2b1408" stroke-width="2"/>
+    <path d="M18 26q6-6 12-4M22 40q8 4 16 0M36 22q6 4 6 10" stroke="#5a3418" stroke-width="1.6" fill="none"/><circle cx="25" cy="30" r="2.4" fill="#2b1408"/><circle cx="33" cy="28" r="2.4" fill="#2b1408"/><circle cx="29" cy="36" r="2.4" fill="#2b1408"/>
+    <path d="M40 16q10-8 18-4q-8 2-12 8M40 16q4-10 12-12q-4 6-6 12" fill="#4f9a3a" stroke="#14301a" stroke-width="1.2"/>`;
+  TILES.bamboo = `<ellipse cx="32" cy="57" rx="20" ry="3" fill="#000" opacity=".25"/>${[[18, 10], [30, 6], [42, 12]].map(([x, top]) => `<rect x="${x - 4}" y="${top}" width="8" height="${54 - top}" rx="3" fill="#8ab84a" stroke="#2f5a1a" stroke-width="1.6"/>
+    ${[20, 32, 44].filter(y => y > top + 4).map(y => `<path d="M${x - 4} ${y}h8" stroke="#2f5a1a" stroke-width="2"/>`).join('')}<path d="M${x - 1} ${top + 4}v${50 - top - 8}" stroke="#c9e88a" stroke-width="1.2" opacity=".8"/>`).join('')}
+    <path d="M42 12q8-6 14-2q-6 2-10 6" fill="#6aa83f" stroke="#2f5a1a" stroke-width="1"/>`;
+  TILES.obsidian = `<ellipse cx="32" cy="56" rx="20" ry="3" fill="#000" opacity=".3"/><path d="M14 52L20 22L34 10L48 24L50 52Z" fill="#1c1a22" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M34 10L30 52M20 22L30 34L48 24" stroke="#4a3a66" stroke-width="1.4" fill="none"/><path d="M24 24l6 -8" stroke="#b89cf0" stroke-width="2.2" stroke-linecap="round" opacity=".85"/><path d="M40 30l4 6" stroke="#ff7a2a" stroke-width="1.6" opacity=".7"/>`;
+  TILES.frond = `<ellipse cx="32" cy="56" rx="20" ry="3" fill="#000" opacity=".22"/><path d="M12 52Q24 30 52 12" stroke="#3a6a24" stroke-width="2.4" fill="none"/>
+    ${[[18, 42], [24, 34], [31, 27], [38, 21], [45, 16]].map(([x, y]) => `<path d="M${x} ${y}q-12 2 -14 10q8 -2 14 -8z M${x} ${y}q4 -12 12 -12q-2 8 -10 12z" fill="#5aa83a" stroke="#1e4a14" stroke-width="1"/>`).join('')}`;
+  TILES.blacksand = `<ellipse cx="32" cy="54" rx="24" ry="4" fill="#000" opacity=".25"/><path d="M8 48Q20 28 32 30T56 48Z" fill="#3a3640" stroke="#121016" stroke-width="2"/>
+    ${[[18, 42], [28, 38], [38, 40], [46, 44], [24, 46], [34, 45]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.2" fill="#c9c0e0" opacity=".8"/>`).join('')}<path d="M44 36q3-6 8-6q-2 4-6 7z" fill="#f1d7c6" stroke="#8a5a40" stroke-width=".8"/>`;
+  PIECES.lavarock = `<ellipse cx="32" cy="56" rx="24" ry="4" fill="#000" opacity=".3"/><path d="M8 54L14 30L30 18L46 24L56 42L54 54Z" fill="#2a2228" stroke="#0e0a0c" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M20 34L30 44L40 30M30 44L34 54" stroke="#ff7a2a" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M20 34L30 44L40 30" stroke="#ffd060" stroke-width="1" fill="none"/><circle cx="30" cy="44" r="6" fill="#ff7a2a" opacity=".3"/>`;
   // A giant island sheep, and its wool.
   PIECES.sheep = `<ellipse cx="32" cy="56" rx="22" ry="3.5" fill="#000" opacity=".25"/><path d="M18 46v10M26 48v8M38 48v8M46 46v10" stroke="#2b1b0d" stroke-width="3" stroke-linecap="round"/>
       <g fill="#f4efe2" stroke="#2b1b0d" stroke-width="1.6"><circle cx="20" cy="36" r="9"/><circle cx="30" cy="30" r="10"/><circle cx="42" cy="34" r="9"/><circle cx="34" cy="42" r="10"/><circle cx="22" cy="44" r="8"/><circle cx="44" cy="44" r="7"/></g>

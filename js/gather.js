@@ -81,8 +81,8 @@ window.Gather = (() => {
   // ---------- across the sea (reached by boat from the Sunlit Coast) ----------
   LANDS.isle = {
     name: 'Cyclops Isle', icon: '🏝️', music: 'ocean',
-    weights: { wood: 18, stone: 16, berries: 18, fish: 14, sand: 18, leaves: 16 },
-    gives: { wood: 'wood', stone: 'stone', berries: 'food', fish: 'herring', gold: 'gold' },
+    weights: { bamboo: 19, obsidian: 16, coconut: 19, fish: 12, frond: 18, blacksand: 16 },
+    gives: { bamboo: 'wood', obsidian: 'stone', coconut: 'food', fish: 'herring', gold: 'gold' },
     bag: ['wood', 'stone', 'food', 'herring', 'wool', 'gold'],
     obstacles: n => [...Array.from({ length: n }, (_, i) => (i % 2 ? 'thorn' : 'boulder')), ...(Math.random() < 0.4 ? ['locked'] : [])],
     grow: () => (Math.random() < 0.6 ? 'boulder' : 'thorn'),
@@ -91,7 +91,7 @@ window.Gather = (() => {
     discover: null,
     monster: { name: 'giant sheep', art: 'sheep', icon: '🐑', harmless: true },
     finds: 'ocean',
-    hint: 'Catch the giant sheep for their wool: you need it for deep-water sails. Break rocks with a pick, cut jungle with an axe.',
+    hint: 'Coconuts feed you, bamboo builds, obsidian is hard black stone. Catch the giant sheep for their wool: you need it for deep-water sails.',
   };
   LANDS.deep = {
     name: 'The Deep', icon: '🐚', music: 'ocean',
@@ -117,8 +117,8 @@ window.Gather = (() => {
       intro: '💎 New: <b>Crystal clusters!</b> They take two matches beside them to shatter — and hide a little silver.' },
     farm: { kind: 'thistle', name: 'thistles', hp: 1, spreads: true, rows: [1, 6],
       intro: '🌱 New: <b>Thistles!</b> They choke the field and spread every few moves. Match beside them to pull them up.' },
-    isle: { kind: 'crystal', name: 'obsidian shards', hp: 2, spreads: false, rows: [1, 6], give: 'stone',
-      intro: '🌋 New: <b>Obsidian shards!</b> Black volcanic glass. Two matches beside them shatter it.' },
+    isle: { kind: 'lavarock', name: 'lava rocks', hp: 2, spreads: false, rows: [1, 6], give: 'stone',
+      intro: '🌋 New: <b>Lava rocks!</b> Still glowing from the volcano. Two matches beside them crack them open.' },
     deep: { kind: 'barnacle', name: 'barnacle rocks', hp: 1, spreads: true, rows: [3, 6], give: 'pearl',
       intro: '🐚 New: <b>Barnacles!</b> They crust the seabed and spread. Match beside them to scrape them off — some hide pearls.' },
     ocean: { kind: 'barnacle', name: 'barnacle rocks', hp: 1, spreads: true, rows: [4, 6], give: 'pearl',
@@ -574,7 +574,7 @@ window.Gather = (() => {
   }
 
   // The backpack, opened over the board.
-  const TILE_OF = { wheat: 'wheat', meat: 'meat', herring: 'fish', wood: 'wood', stone: 'stone', hide: 'hide', food: 'berries', gold: 'gold', iron: 'ore', coal: 'coal', water: 'water' };
+  const TILE_OF = { wool: 'wool', wheat: 'wheat', meat: 'meat', herring: 'fish', wood: 'wood', stone: 'stone', hide: 'hide', food: 'berries', gold: 'gold', iron: 'ore', coal: 'coal', water: 'water' };
   // Everything you've picked up this trip, one stack per kind.
   function renderPack() {
     const stack = (t, n, extra) => `<div class="bp-stack${extra ? ' sent' : ''}" title="${label(t)}"><span class="gem art g-${TILE_OF[t] || t}">${Art.tile(TILE_OF[t] || t)}</span><b>${n}</b><small>${label(t)}</small></div>`;
@@ -920,6 +920,7 @@ window.Gather = (() => {
         pig: 'A runaway pig! Catch it with a weapon before it bolts off the board.',
         vine: 'Creeping vines — they spread every few moves. Match beside them to tear them out.',
         crystal: `Crystal cluster (${p.hp} HP) — match beside it to chip it. It hides silver.`,
+        lavarock: `Lava rock (${p.hp} HP), still warm from the volcano. Match beside it twice to crack it.`,
         barnacle: 'Barnacles crusting the shore — they spread with the tide. Match beside them to scrape them off.',
         captive: `${p.name} is stranded! Match right beside him to free him before the tide turns.`,
         crab: 'A giant crab with stolen loot! Only a weapon can stop it before it reaches the sea. Coral spears hit it extra hard.',
