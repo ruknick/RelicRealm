@@ -30,6 +30,7 @@ window.Gather = (() => {
     tracks:  { kind: 'tracks',  label: '', mat: 'other',    hp: 1, art: 'tracks' },
     fairticket: { kind: 'fairticket', label: '', mat: 'other', hp: 1, art: 'fairticket' },
     rune:    { kind: 'rune',    label: '', mat: 'other',    hp: 1, art: 'rune' },
+    ram:     { kind: 'pig',     label: '', mat: 'creature', hp: 1, art: 'sheep' },
   };
 
 
@@ -77,6 +78,37 @@ window.Gather = (() => {
     finds: 'ocean',
     hint: 'Water quenches iron; fish feed your raids. Pick coral and cut kelp for oysters. Pearls shimmer among the fish.',
   };
+  // ---------- across the sea (reached by boat from the Sunlit Coast) ----------
+  LANDS.isle = {
+    name: 'Cyclops Isle', icon: '🏝️', music: 'ocean',
+    weights: { wood: 18, stone: 16, berries: 18, fish: 14, sand: 18, leaves: 16 },
+    gives: { wood: 'wood', stone: 'stone', berries: 'food', fish: 'herring', gold: 'gold' },
+    bag: ['wood', 'stone', 'food', 'herring', 'wool', 'gold'],
+    obstacles: n => [...Array.from({ length: n }, (_, i) => (i % 2 ? 'thorn' : 'boulder')), ...(Math.random() < 0.4 ? ['locked'] : [])],
+    grow: () => (Math.random() < 0.6 ? 'boulder' : 'thorn'),
+    growMsg: { boulder: '🌋 A rumble from the volcano: rocks tumble down!', thorn: '🌴 Jungle creeps over the path!' },
+    event: { piece: 'ram', msg: '🐑 A giant ram broke away from the flock! Catch it before it bolts →', loot: ['wool', 'wool', 'food'] },
+    discover: null,
+    monster: { name: 'giant sheep', art: 'sheep', icon: '🐑', harmless: true },
+    finds: 'ocean',
+    hint: 'Catch the giant sheep for their wool: you need it for deep-water sails. Break rocks with a pick, cut jungle with an axe.',
+  };
+  LANDS.deep = {
+    name: 'The Deep', icon: '🐚', music: 'ocean',
+    weights: { water: 22, fish: 22, seaweed: 24, sand: 14, driftwood: 18 },
+    gives: { water: 'water', fish: 'herring', driftwood: 'wood', gold: 'gold' },
+    bag: ['water', 'herring', 'wood', 'gold'],
+    obstacles: n => [...Array.from({ length: n }, (_, i) => (i % 2 ? 'kelp' : 'coral')), ...(Math.random() < 0.5 ? ['locked'] : [])],
+    grow: () => (Math.random() < 0.5 ? 'coral' : 'kelp'),
+    growMsg: { coral: '🪸 Coral grows in the dark!', kelp: '🌿 Kelp drifts across the seabed!' },
+    event: { piece: 'crab', msg: '🦀 A deep crab grabbed some treasure! Only a weapon can stop it →', loot: ['herring', 'gold', 'water'] },
+    discover: null,
+    monster: { name: 'deep crab', art: 'crab', icon: '🦀', kin: 'sea', hpMul: 1.4 },
+    finds: 'ocean',
+    hint: 'Pearls and fine fish shine in the deep. Deep crabs hit hard: bring sea gear and food.',
+  };
+  const SCENE_OF = { isle: 'ocean', deep: 'ocean' };
+
   // ---------- each land's own blocker (arrives at land Lv 5) ----------
   const BLOCKERS = {
     forest: { kind: 'vine', name: 'creeping vines', hp: 1, spreads: true, rows: [1, 6],
@@ -85,6 +117,10 @@ window.Gather = (() => {
       intro: '💎 New: <b>Crystal clusters!</b> They take two matches beside them to shatter — and hide a little silver.' },
     farm: { kind: 'thistle', name: 'thistles', hp: 1, spreads: true, rows: [1, 6],
       intro: '🌱 New: <b>Thistles!</b> They choke the field and spread every few moves. Match beside them to pull them up.' },
+    isle: { kind: 'crystal', name: 'obsidian shards', hp: 2, spreads: false, rows: [1, 6], give: 'stone',
+      intro: '🌋 New: <b>Obsidian shards!</b> Black volcanic glass. Two matches beside them shatter it.' },
+    deep: { kind: 'barnacle', name: 'barnacle rocks', hp: 1, spreads: true, rows: [3, 6], give: 'pearl',
+      intro: '🐚 New: <b>Barnacles!</b> They crust the seabed and spread. Match beside them to scrape them off — some hide pearls.' },
     ocean: { kind: 'barnacle', name: 'barnacle rocks', hp: 1, spreads: true, rows: [4, 6], give: 'pearl',
       intro: '🐚 New: <b>Barnacles!</b> They crust over the shore rows and spread with the tide. Match beside them to scrape them off.' },
   };
@@ -96,10 +132,10 @@ window.Gather = (() => {
   const clutter = () => board.pieces.length;
 
   // ---------- trip goals: two per trip, 1-3 stars ----------
-  const GOAL_RES = { farm: ['wheat', 'food'], forest: ['wood', 'hide', 'food'], mine: ['iron', 'coal', 'stone'], ocean: ['herring', 'water', 'wood'] };
-  const BREAK = { farm: ['haybale', 'molehill'], forest: ['stump', 'thorn'], mine: ['boulder', 'vein'], ocean: ['coral', 'kelp'] };
-  const BREAK_NAME = { farm: 'hay bales or molehills', forest: 'stumps or thornbushes', mine: 'boulders or veins', ocean: 'coral or kelp' };
-  const STAR_RARE = { farm: 'egg', forest: 'oak', mine: 'silver', ocean: 'pearl' };
+  const GOAL_RES = { isle: ['wood', 'food', 'herring'], deep: ['herring', 'water'], farm: ['wheat', 'food'], forest: ['wood', 'hide', 'food'], mine: ['iron', 'coal', 'stone'], ocean: ['herring', 'water', 'wood'] };
+  const BREAK = { isle: ['boulder', 'thorn'], deep: ['coral', 'kelp'], farm: ['haybale', 'molehill'], forest: ['stump', 'thorn'], mine: ['boulder', 'vein'], ocean: ['coral', 'kelp'] };
+  const BREAK_NAME = { isle: 'rocks or jungle', deep: 'coral or kelp', farm: 'hay bales or molehills', forest: 'stumps or thornbushes', mine: 'boulders or veins', ocean: 'coral or kelp' };
+  const STAR_RARE = { isle: 'wool', deep: 'pearl', farm: 'egg', forest: 'oak', mine: 'silver', ocean: 'pearl' };
   function makeGoals(L) {
     const res = pick(GOAL_RES[land.key]);
     const goals = [{ type: 'collect', key: res, need: Math.min(16, 6 + Math.floor(L / 4)), have: 0,
@@ -216,7 +252,7 @@ window.Gather = (() => {
     const [r, c] = pick(spots);
     addBlocker(r, c, true);
     board.render();
-    board.toast({ forest: '🌿 Fresh vines creep in!', farm: '🌱 A new thistle sprouts!', ocean: '🐚 The tide drops a barnacle rock!', mine: '💎 A crystal cluster pushes up through the rock!' }[land.key], 'alert', 1400);
+    board.toast({ isle: '🌋 Obsidian cracks up through the ground!', deep: '🐚 Barnacles crust a rock!', forest: '🌿 Fresh vines creep in!', farm: '🌱 A new thistle sprouts!', ocean: '🐚 The tide drops a barnacle rock!', mine: '💎 A crystal cluster pushes up through the rock!' }[land.key], 'alert', 1400);
     await board.wait(250);
   }
   async function spreadBlockers() {
@@ -233,7 +269,7 @@ window.Gather = (() => {
     const [r, c] = pick(opts);
     addBlocker(r, c, true);
     board.render();
-    board.toast({ forest: '🌿 The vines creep further!', farm: '🌱 The thistles spread!', ocean: '🐚 The tide spreads the barnacles!' }[land.key], 'alert', 1400);
+    board.toast({ deep: '🐚 The barnacles spread across the seabed!', forest: '🌿 The vines creep further!', farm: '🌱 The thistles spread!', ocean: '🐚 The tide spreads the barnacles!' }[land.key], 'alert', 1400);
     await board.wait(300);
   }
 
@@ -518,7 +554,7 @@ window.Gather = (() => {
       (chest ? (canOpen ? ' · 🔑 can open!' : chest.lockTier > 1 ? ` · 🔒 ${Data.CHEST_TIERS[chest.lockTier]} key` : keyHere ? ' · 🔒 key buried' : '') : '');
     const ev = run.eventPiece && !run.eventPiece.gone;
     document.getElementById('gather-hint').textContent = board.armedHint() ||
-      (ev ? ({ forest: 'Catch the thief: only a weapon can stop it!', mine: 'Stop the cart: match next to it or hit it!', ocean: 'Stop the crab: only a weapon can!', farm: 'Catch the pig before it bolts!' }[land.key])
+      (ev ? ({ forest: 'Catch the thief: only a weapon can stop it!', mine: 'Stop the cart: match next to it or hit it!', ocean: 'Stop the crab: only a weapon can!', deep: 'Stop the crab: only a weapon can!', isle: 'Catch the ram before it bolts!', farm: 'Catch the pig before it bolts!' }[land.key])
         : land.discover && board.piecesOf(land.discover.piece).length ? land.discover.spot : land.hint);
   }
 
@@ -592,6 +628,8 @@ window.Gather = (() => {
     const name = M.name[0].toUpperCase() + M.name.slice(1);
     const gain = (t, n, d) => { addToBackpack(t, n, cell, d); got.push(`${n} ${label(t)}`); };
     if (land.key === 'farm') { gain('meat', 1 + Math.floor(Math.random() * 2), 0); if (Math.random() < 0.3) gain('egg', 1, 200); }
+    else if (land.key === 'isle') { gain('wool', 1 + Math.floor(Math.random() * 2), 0); if (Math.random() < 0.25) gain('food', 2, 200); }
+    else if (land.key === 'deep') { gain('herring', 1 + Math.floor(Math.random() * 2), 0); if (Math.random() < 0.3) gain('finefish', 1, 200); if (Math.random() < 0.15) gain('pearl', 1, 300); }
     else if (land.key === 'ocean') { gain('herring', 1 + Math.floor(Math.random() * 2), 0); if (Math.random() < 0.12) gain('pearl', 1, 200); }
     else gain('iron', 1 + Math.floor(Math.random() * 2) + (p.armor >= 2 ? 1 : 0), 0);   // looted metal: it smelts like ore
     if (land.key === 'mine' && Math.random() < 0.2) {
@@ -841,7 +879,7 @@ window.Gather = (() => {
         case 'crab':
         case 'cart':
           for (let i = 0; i < 4; i++) addToBackpack(pick(land.event.loot), 1, cell, i * 180);
-          board.toast({ thief: 'Caught the thief! You take the sack.', cart: 'Cart stopped! You grab the ore.', crab: 'Crab defeated! You take its haul.', pig: 'Pig caught! Fresh meat for the larder.' }[p.kind], 'win');
+          board.toast({ thief: 'Caught the thief! You take the sack.', cart: 'Cart stopped! You grab the ore.', crab: 'Crab defeated! You take its haul.', pig: land.key === 'isle' ? 'Ram caught! You shear it for wool.' : 'Pig caught! Fresh meat for the larder.' }[p.kind], 'win');
           if (needsKey() && Math.random() < 0.6) applyFind('key', cell);
           else if (Math.random() < 0.35) applyFind(pick(['lostclub', 'sling', 'scrap']), cell);
           run.eventPiece = null;
@@ -1140,7 +1178,7 @@ window.Gather = (() => {
   function start({ land: key = 'forest', siege = null, intercept = false } = {}) {
     land = LANDS[key];
     if (land.siege) return startSiege(siege);
-    document.getElementById('screen-gather').dataset.land = key;
+    document.getElementById('screen-gather').dataset.land = SCENE_OF[key] || key;
     document.getElementById('g-title').textContent = `${land.icon} ${land.name}`;
     buildBackpack();
     board.reset();
@@ -1205,9 +1243,9 @@ window.Gather = (() => {
     }
     if (key === 'forest' && Quests.perk('scout')) { const k = [...board.buried.keys()].find(x => board.buried.get(x) !== 'quest'); if (k) board.shown.add(k); }
     if (key === 'ocean' && Quests.perk('knot')) board.energy += 1;
-    board.setFrame(key);
-    Art.setScene(key);
-    board.showBuried = has('lamp');
+    board.setFrame(SCENE_OF[key] || key);
+    Art.setScene(SCENE_OF[key] || key);
+    board.showBuried = has('lamp') || Data.amuletPower() === 'eye';
     board.renderWeapons(document.getElementById('gather-weapons'));
     board.render();
     board.renderBuried();
@@ -1216,7 +1254,7 @@ window.Gather = (() => {
     hudLevel();
     hudGoals();
     curTip = null; tipQ = [];
-    Hero.setOut({ scene: key, title: `${App.state.profile ? App.state.profile.name : 'You'} sets out for the ${land.name}`, goals: [...run.goals.map(g => g.text(g.need)), ...(run.quest ? [`📜 ${run.quest.step.text}`] : [])] }).then(() => { const m = run.interceptMsg || (run.quest && run.quest.msg); if (m) board.toast(m, 'win', 3400); tip('swap'); });
+    Hero.setOut({ scene: SCENE_OF[key] || key, title: `${App.state.profile ? App.state.profile.name : 'You'} sets out for the ${land.name}`, goals: [...run.goals.map(g => g.text(g.need)), ...(run.quest ? [`📜 ${run.quest.step.text}`] : [])] }).then(() => { const m = run.interceptMsg || (run.quest && run.quest.msg); if (m) board.toast(m, 'win', 3400); tip('swap'); });
     if (!App.pouchTotal()) { const r0 = run; setTimeout(() => { if (run === r0 && !run.ended) board.toast('🍖 You packed no food — you can\'t heal on this trip. Pack some at Your Camp\'s Storehouse.', 'alert', 3200); }, 2700); }
     Sound.music(land.music);
     if (App.state.debug.discoverNow && land.discover) {

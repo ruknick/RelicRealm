@@ -1771,3 +1771,5 @@ body.modal-open { overflow: hidden; }
 @keyframes lmtoast { 10%, 80% { opacity: 1; } 100% { opacity: 0; } }
 .lm-art.wide { width: 96px; height: 40px; }
 .lm-map { background: #a9c97a; }
+.ship-big { width: 96px; height: 96px; margin: 0 auto 4px; } .ship-big svg { width: 100%; height: 100%; }
+.lm-mark.yard small { background: #1d4e74; } .lm-mark.yard.done small { background: #3d5a14; }

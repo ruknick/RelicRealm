@@ -72,7 +72,7 @@ In order of impact:
 5. **Dungeons with floors** (the Deep Tunnels): 3–5 boards in a row, health and food carry over, mini-boss at the bottom.
 - Skip: hand-spent stat points (more numbers, little change to play).
 
-## 5b. The boat and Cyclops Isle (idea, not built — open questions below)
+## 5b. The boat and Cyclops Isle (built: Wren's ship from the Coast boatyard at Lv 10 after the King Crab; Cyclops Isle and the Deep are 15-stop lands; Bor the Cyclops is fought, then befriended, and gives the sea chart and Eye-stone; the Siren Queen is the boss of the Deep)
 **Boatyard** on the Sunlit Coast after the King Crab (~Coast Lv 15). Build in parts: keel (oak + ironwood), hull (pine + iron nails), rigging (leather rope), simple sail (hide). When done, a sea route and a new island appear on the map.
 
 **Cyclops Isle** (new land, volcanic island):

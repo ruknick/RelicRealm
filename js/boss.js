@@ -39,8 +39,8 @@ window.Boss = (() => {
     },
     siren: {
       name: 'Nerissa, the Siren Queen', short: 'Nerissa', place: 'Siren\'s Grotto', icon: '🧜‍♀️', foodCost: 4,
-      deep: true,   // saved for the deep-water voyage (needs a boat) — not reachable from the shore
-      unlock: { land: 'ocean', lv: 8 }, frame: 'ocean', scene: 'ocean', music: 'ocean',
+      sea: true,   // out in the Deep: reached by Wren's ship
+      unlock: { land: 'deep', lv: 10 }, frame: 'ocean', scene: 'ocean', music: 'ocean',
       types: ['water', 'fish', 'seaweed', 'sand', 'driftwood'], loot: { water: 'water', fish: 'herring', driftwood: 'wood' },
       boss: { hp: 130, armor: 2, weapon: 2, kin: 'sea', art: 'siren', h: 2, scale: 1.08 },
       minion: { name: 'shore crab', hp: 12, armor: 2, weapon: 1, kin: 'sea', art: 'crab' }, maxMinions: 3,
@@ -53,6 +53,22 @@ window.Boss = (() => {
         <br>🌊 Coral spears and sea gear hit her harder · 💧 Water flasks clear flood-water.`,
       firstReward: { pearl: 8, finefish: 6, gold: 30 }, reward: { pearl: 4, finefish: 3 },
       firstItem: 'sirenpearl', xp: [120, 60],
+    },
+    cyclops: {
+      name: 'Bor the Cyclops', short: 'Bor', place: 'The Cyclops\'s Fold', icon: '👁️', foodCost: 5, sea: true,
+      unlock: { land: 'isle', lv: 10 }, frame: 'ocean', scene: 'ocean', music: 'mine',
+      types: ['wood', 'stone', 'berries', 'sand', 'leaves'], loot: { wood: 'wood', stone: 'stone', berries: 'food' },
+      boss: { hp: 230, armor: 3, weapon: 3, art: 'cyclops', h: 2, scale: 1.5 },
+      minion: { name: 'giant ram', hp: 16, armor: 2, weapon: 2, art: 'sheep' }, maxMinions: 3,
+      every: 3, cycle: ['boulder', 'stampede', 'glare', 'boulder', 'slam'],
+      hazard: { kind: 'rockfall', art: 'boulder', mat: 'stone', tip: 'A thrown boulder. Match beside it to clear it.' },
+      side: { art: 'sheep', give: { wool: 3 }, tip: 'A frightened lamb. Match beside it to calm it: it leaves you wool.' },
+      startHazards: 2,
+      intro: 'The ground shakes. Over the ridge comes a giant with one great eye and a driftwood club, roaring about sheep thieves.',
+      prep: `Bor the Cyclops <b>hurls boulders</b> onto the board, sends his <b>rams</b> charging, and his great eye <b>glares</b> the strength out of you.
+        <br>⚔️ Steel weapons and a full belly. Matching beside his lambs gives wool.`,
+      firstReward: { wool: 8, ironwood: 3, gold: 40 }, reward: { wool: 4, gold: 10 },
+      firstItem: 'eyestone', xp: [180, 80],
     },
     kingcrab: {
       name: 'the King Crab', short: 'The King Crab', place: 'King Crab\'s Reef', icon: `<span class="ico">${Art.piece('crab')}</span>`, foodCost: 4,
@@ -206,6 +222,9 @@ window.Boss = (() => {
     crabs() { const a = spawnMinion(), b = spawnMinion(); return a || b ? `🦀 Crabs scuttle to ${cfg.short === 'Nerissa' ? 'her' : 'its'} side!` : '🦀 The crabs clack their claws…'; },
     tide() { hazards(3, r => r >= ROWS - 3); return `🌊 The tide floods in and ${cfg.short} lashes out! −${strikeYou()} ❤️`; },
     // The King Crab
+    boulder() { hazards(2); Sound.sfx('break'); return `🪨 ${cfg.short} hurls a boulder! −${strikeYou(1)} ❤️`; },
+    stampede() { const a = spawnMinion(), b = Math.random() < 0.5 && spawnMinion(); return a || b ? `🐑 ${cfg.short} whistles — his rams come charging!` : `🐑 ${cfg.short} whistles for his rams…`; },
+    glare() { const lost = Math.min(board.energy, 3); board.energy -= lost; board.renderEnergy(true); Sound.sfx('reveal'); return `👁️ ${cfg.short}'s great eye fixes on you… (−${lost} ⚡)`; },
     pinch() { return `🦀 ${cfg.short} snaps its great claw! −${strikeYou(2)} ❤️`; },
     harden() { const b = run.boss, heal = Math.min(12, b.maxHp - b.hp); b.hp += heal; board.renderPieces(); return heal ? `🐚 ${cfg.short} hunkers into its shell and heals (+${heal})!` : `🐚 ${cfg.short} clacks its shell…`; },
     // The Kings
@@ -445,7 +464,9 @@ window.Boss = (() => {
           buttons: [{ id: 'ok', label: 'Onward' }],
         });
       }
-      App.go('home');
+      if (won) await Voyage.afterBoss(kind, first);
+      const land = cfg.unlock && cfg.unlock.land;
+      App.go(land && LandMap.has(land) ? 'landmap' : 'home', land ? { land } : undefined);
     });
   }
 

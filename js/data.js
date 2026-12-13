@@ -26,6 +26,7 @@ window.Data = (() => {
     meat:      { label: 'Meat' },
     mushroom:  { label: 'Wild mushrooms' },
     finefish:  { label: 'Fine fish' },
+    wool:      { label: 'Giant\'s wool' },
     honey:     { label: 'Wild honey' },
     dragonscale: { label: 'Dragon scale' },
     pearl:     { label: 'Pearl' },
@@ -133,6 +134,8 @@ window.Data = (() => {
     grakaxe: gear('Grak\'s war-axe', 'baxe', 2, { art: 'gear:baxe:2', desc: 'Won from Grak the Warchief · iron-strong, no forge needed · cleaves half damage into monsters beside the target.' }),
     golemheart: gear('Heart of Stone', 'amulet', 2, { gem: 'emerald', power: 'stone', art: 'gear:amulet:1',
       desc: 'Pried from the Stone Golem · stone power: +8 max ❤️.' }),
+    eyestone: gear('Cyclops\'s Eye-stone', 'amulet', 3, { gem: 'sapphire', power: 'eye', art: 'gear:amulet:2',
+      desc: 'A gift from the Cyclops · eye power: buried finds always glint on the board.' }),
     sirenpearl: gear('Siren\'s Pearl', 'amulet', 3, { gem: 'pearl', power: 'siren', art: 'gear:amulet:2',
       desc: 'Won from the Siren Queen · siren power: every match of 4 or more heals you 1 ❤️.' }),
     // Defenses
@@ -542,6 +545,7 @@ window.Data = (() => {
   const XP = { match: 1, obstacle: 3, find: 5, chase: 8, monster: 6, discover: 5, craft: 5, craft2: 10, raidWin: 40, raidWinDwarf: 60, loot: 10, retreat: 10 };
 
   const MATERIAL_INFO = {
+    wool:      { from: 'Cyclops Isle: catch the giant sheep', use: 'Deep-water sails for Wren\'s ship' },
     wood:  { from: 'Forest pine logs, Coast driftwood, stumps (wood-axe)', use: 'Wooden weapons, stone tools, fences, towers' },
     stone: { from: 'Forest & Iron Hills rocks, boulders (pick)', use: 'Stone tools, stone walls, bulwarks' },
     hide:  { from: 'Forest pelts', use: 'Tanned into leather; pit traps' },

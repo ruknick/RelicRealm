@@ -108,7 +108,7 @@ window.World = (() => {
       if (got.length) { bits.push(`Next at ⭐ ${n}: ${got.slice(0, 2).join(', ')}${got.length > 2 ? ` +${got.length - 2} more` : ''}`); break; }
     }
     const lairs = Object.values(Boss.CONFIG).filter(c => c.unlock && !Boss.unlocked(Object.keys(Boss.CONFIG).find(k => Boss.CONFIG[k] === c)))
-      .filter(c => !c.deep).map(c => ({ c, trips: c.unlock.lv - 1 - App.state.lands[c.unlock.land].runs }))
+      .filter(c => !c.sea).map(c => ({ c, trips: c.unlock.lv - 1 - App.state.lands[c.unlock.land].runs }))
       .filter(x => x.trips > 0).sort((a, b) => a.trips - b.trips);
     if (lairs[0]) bits.push(`${lairs[0].trips} more ${LAND_NAME[lairs[0].c.unlock.land]} trip${lairs[0].trips > 1 ? 's' : ''} to find ${lairs[0].c.place}`);
     return bits.length ? `🔓 ${bits.join(' · ')}` : '';

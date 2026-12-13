@@ -1120,6 +1120,21 @@ window.Art = (() => {
       <path d="M${x + 3} ${top + h * 0.45}l2 ${h * 0.35}" stroke="#fff6c8" stroke-width="1.4" opacity=".7"/>`;
   };
   TILES.finefish = TILES.salmon;   // salmon, swordfish & kingfish are all 'fine fish' now
+  // The Cyclops of the isle: a huge one-eyed shepherd with a driftwood club.
+  TALL.cyclops = `<ellipse cx="96" cy="122" rx="58" ry="5" fill="#000" opacity=".35"/>
+    <path d="M138 30q16 4 18 20l-6 52-10-2 4-48q-2-10-10-12z" fill="#7a5a30" stroke="#2b1b0d" stroke-width="2"/><circle cx="150" cy="30" r="9" fill="#8a6a3a" stroke="#2b1b0d" stroke-width="2"/>
+    <path d="M62 120l4-34h16l2 34zM108 120l2-34h16l4 34z" fill="#8fa37a" stroke="#1e2a14" stroke-width="2"/>
+    <path d="M54 62q42-20 84 0l-6 34H60z" fill="#9ab384" stroke="#1e2a14" stroke-width="2.2"/><path d="M58 84h76l-4 14H62z" fill="#8a5a2a" stroke="#2b1b0d" stroke-width="2"/>
+    <path d="M58 64q-18 6-20 30l10 2q4-18 16-22zM134 64q14 2 10 -26l10-2q6 30-14 36z" fill="#9ab384" stroke="#1e2a14" stroke-width="2"/>
+    <ellipse cx="96" cy="38" rx="28" ry="26" fill="#a5bd8e" stroke="#1e2a14" stroke-width="2.2"/>
+    <ellipse cx="96" cy="34" rx="12" ry="10" fill="#fbf6e6" stroke="#1e2a14" stroke-width="2"/><circle cx="96" cy="35" r="5.5" fill="#c8551e"/><circle cx="96" cy="35" r="2.6" fill="#111"/><circle cx="94" cy="33" r="1.2" fill="#fff"/>
+    <path d="M82 22q14-8 28 0" stroke="#1e2a14" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M84 52q12 6 24 0" stroke="#1e2a14" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <path d="M90 52l2 4 2-4M100 52l2 4 2-4" fill="#fbf6e6" stroke="#1e2a14" stroke-width=".8"/><path d="M70 22q-4-12 6-14M122 22q4-12-6-14" stroke="#5a4a2a" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  // A giant island sheep, and its wool.
+  PIECES.sheep = `<ellipse cx="32" cy="56" rx="22" ry="3.5" fill="#000" opacity=".25"/><path d="M18 46v10M26 48v8M38 48v8M46 46v10" stroke="#2b1b0d" stroke-width="3" stroke-linecap="round"/>
+      <g fill="#f4efe2" stroke="#2b1b0d" stroke-width="1.6"><circle cx="20" cy="36" r="9"/><circle cx="30" cy="30" r="10"/><circle cx="42" cy="34" r="9"/><circle cx="34" cy="42" r="10"/><circle cx="22" cy="44" r="8"/><circle cx="44" cy="44" r="7"/></g>
+      <ellipse cx="12" cy="36" rx="7" ry="8" fill="#3a3030" stroke="#1a1414" stroke-width="1.4"/><circle cx="10" cy="34" r="1.3" fill="#fff"/><path d="M8 30q-4-4-6 0M14 29q2-5 6-3" stroke="#3a3030" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+  TILES.wool = `<g fill="#f4efe2" stroke="#6a5a48" stroke-width="1.8"><circle cx="24" cy="30" r="12"/><circle cx="40" cy="28" r="12"/><circle cx="32" cy="42" r="13"/></g><path d="M22 32q4-4 8 0M36 30q4-4 8 0M28 44q4-4 8 0" stroke="#c9bfa8" stroke-width="1.6" fill="none"/>`;
   // Old Brass, the net-breaking salmon: a big golden fish.
   PIECES.brass = `<ellipse cx="32" cy="56" rx="24" ry="3" fill="#000" opacity=".25"/><path d="M6 34q14-20 38-12l10-8v28l-10-8Q20 50 6 34z" fill="#c9a227" stroke="#2b1b0d" stroke-width="2.2" stroke-linejoin="round"/>
       <path d="M18 28q8 6 0 12M26 25q8 8 0 18" stroke="#8a6a1a" stroke-width="1.6" fill="none"/><circle cx="13" cy="31" r="2.6" fill="#2b1b0d"/><circle cx="12.3" cy="30.3" r=".9" fill="#fff"/>

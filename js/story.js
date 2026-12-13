@@ -230,7 +230,10 @@ window.Story = (() => {
       const known = MYSTERY.filter(([at]) => c > at && actOf(at) === a);
       return `<div class="jchap${a === actOf(c) ? ' now' : ''}"><div class="jc-title">Act ${a.n} · ${a.title}</div><p class="story-text"><b>❓ ${a.question}</b></p>
         <ul class="goals clues">${known.map(([, x]) => `<li>🔍 ${x}</li>`).join('') || '<li class="later">Nothing yet. Keep going.</li>'}</ul></div>`;
-    }).join('') + (qclues.length ? `<div class="jchap"><div class="jc-title">From the villagers</div><ul class="goals clues">${qclues.map(q => `<li>🔍 ${q.clue} <small>(${q.title})</small></li>`).join('')}</ul></div>` : '');
+    }).join('') + (() => {
+      const v = st().voyage || {}, sea = [v.chart && 'Bor the Cyclops met the man with the silver ship: he stole sheep and paid in coins that turned to lead.', v.siren && 'Nerissa says <b>Morvane sailed west, past the edge of every map, to the drowned swamps where the giants wade.</b>'].filter(Boolean);
+      return sea.length ? `<div class="jchap"><div class="jc-title">From across the sea</div><ul class="goals clues">${sea.map(x => `<li>🔍 ${x}</li>`).join('')}</ul></div>` : '';
+    })() + (qclues.length ? `<div class="jchap"><div class="jc-title">From the villagers</div><ul class="goals clues">${qclues.map(q => `<li>🔍 ${q.clue} <small>(${q.title})</small></li>`).join('')}</ul></div>` : '');
   }
 
   // First visit to each place on the map.

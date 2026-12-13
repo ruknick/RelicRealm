@@ -30,6 +30,8 @@ window.Lore = (() => {
     kingcrab: { name: 'The King Crab', role: 'A vain old monarch of the shore.', pic: () => bossPic('kingcrab', '48 4 96 96') },
     goblinking: { name: 'The Goblin King', role: 'Shrewd and greedy — and furious that he was used.', pic: () => bossPic('goblinking', '52 6 88 88') },
     dwarfking: { name: 'The Dwarf King', role: 'He chose gold over honour, and he knows it.', pic: () => bossPic('dwarfking', '52 4 88 88') },
+    cyclops: { name: 'Bor the Cyclops', role: 'A one-eyed giant shepherd on a volcanic island. Hates sheep thieves. Has met Morvane.', pic: () => bossPic('cyclops', '60 0 72 72') },
+    siren: { name: 'Nerissa, the Siren Queen', role: 'Queen of the Deep. Morvane paid her to sink anyone who followed him.', pic: () => bossPic('siren', '48 0 96 96') },
     dragon: { name: 'Emberwyrm', role: 'Ancient, weary, and chained. Not evil — enslaved.', pic: () => bossPic('dragon', '40 -8 112 112') },
   };
   const meet = who => { const s = S(); s.met ||= {}; if (CAST[who] && !s.met[who]) { s.met[who] = true; App.save(); } };
@@ -211,6 +213,8 @@ window.Lore = (() => {
     kingcrab: ['(It clacks its claws and preens its barnacle crown.) Wren whispers: "He thinks he owns the harbour."', 'Wren whoops from the rocks. "The boats can go out again! Grandad will want to talk to you."'],
     goblinking: ['"A steward paid me to burn your village. He never paid the rest. Maybe you\'ll do."', '"He sailed west with the king\'s treasures… tell him the goblins remember."'],
     dwarfking: ['"I sold my people\'s honour for a steward\'s silver. I\'ll not sell my throne."', '"Take the shard. And tell Thrain… tell him I\'m sorry."'],
+    cyclops: ['"SHEEP THIEF! Bor smash sheep thief!"', 'The Cyclops drops his club and sits down hard, blinking his one great eye.'],
+    siren: ['(Her song fills the water.) "Another little boat come to drown in my reef."', 'The song breaks off. "Enough. Ask your question, surface-walker."'],
     dragon: ['"Another hero. Do you know what it is to wear a chain for a man?"', 'The chain breaks. On its last link: the steward\'s silver seal.'],
   };
   const bossBefore = kind => (BOSS_LINES[kind] ? say({ who: kind, lines: [BOSS_LINES[kind][0]], buttons: [{ id: 'go', label: '⚔️ Fight!', cls: 'danger' }] }) : Promise.resolve());
